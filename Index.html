@@ -1,1 +1,761 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>পার্সোনাল তাসবিহ কাউন্টার</title>
+    
+    <!-- PWA এবং মোবাইল অ্যাপের মতো অভিজ্ঞতার জন্য মেটা ট্যাগ -->
+    <meta name="theme-color" content="#041f18">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="তাসবিহ">
+    
+    <!-- ডাইনামিক PWA ম্যানিফেস্ট এবং আইকন -->
+    <link rel="manifest" id="pwa-manifest">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23062c22'/%3E%3Ccircle cx='50' cy='50' r='34' fill='none' stroke='%23fbbf24' stroke-width='6'/%3E%3Ccircle cx='50' cy='16' r='5' fill='%2334d399'/%3E%3C/svg%3E">
 
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: বাংলা ও আরবি ফন্ট -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', 'sans-serif'],
+                        arabic: ['"Amiri"', 'serif'],
+                    },
+                    colors: {
+                        emeraldDeep: '#041f18',
+                        emeraldCard: '#072d23',
+                        emeraldLight: '#0c3f32',
+                        goldAccent: '#fbbf24',
+                        mintAccent: '#34d399'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* কাস্টম স্ক্রলবার এবং টাচ অপ্টিমাইজেশন */
+        body {
+            background-color: #041f18;
+            color: #ecfdf5;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
+        }
+
+        /* বৃত্তে টাচ করার সময় হালকা পালস ইফেক্ট */
+        .circle-container {
+            transition: transform 0.08s cubic-bezier(0.2, 0.8, 0.2, 1);
+            touch-action: manipulation;
+        }
+        .circle-container:active {
+            transform: scale(0.97);
+        }
+
+        /* হিস্ট্রি লিস্টের স্মুথ স্ক্রলবার */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(4, 31, 24, 0.5);
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(52, 211, 153, 0.3);
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(251, 191, 36, 0.5);
+        }
+
+        /* ইসলামিক জ্যামিতিক ব্যাকগ্রাউন্ড প্যাটার্ন */
+        .islamic-bg {
+            background-image: radial-gradient(rgba(251, 191, 36, 0.06) 1px, transparent 1px),
+                              radial-gradient(rgba(52, 211, 153, 0.05) 1px, #041f18 1px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+        }
+    </style>
+</head>
+<body class="islamic-bg min-h-screen flex flex-col justify-between max-w-md mx-auto px-4 py-3 sm:py-5">
+
+    <!-- ১. উপরের অংশ: তাসবিহ সিলেক্টর এবং নতুন তাসবিহ যোগ করার বাটন -->
+    <header class="w-full space-y-3 z-10">
+        <div class="flex items-center justify-between gap-2">
+            <!-- তাসবিহ সিলেক্ট ড্রপডাউন -->
+            <div class="relative flex-1">
+                <select id="tasbihSelect" onchange="handleTasbihChange()" 
+                    class="w-full appearance-none bg-emeraldCard border border-emerald-700/60 text-emerald-50 text-base sm:text-lg font-semibold rounded-2xl py-2.5 pl-4 pr-10 shadow-lg focus:outline-none focus:border-goldAccent transition-colors cursor-pointer">
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-goldAccent">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- নতুন তাসবিহ যোগ বাটন -->
+            <button onclick="openAddModal()" 
+                class="flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-emeraldDeep font-bold text-sm sm:text-base px-3.5 py-2.5 rounded-2xl shadow-lg shadow-amber-500/20 active:scale-95 transition-all shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+                </svg>
+                <span>নতুন</span>
+            </button>
+
+            <!-- নির্বাচিত তাসবিহ ডিলিট বাটন -->
+            <button id="deleteTasbihBtn" onclick="openDeleteModal()" title="এই তাসবিহ মুছুন"
+                class="p-2.5 bg-emeraldCard hover:bg-red-950/60 border border-emerald-800/60 hover:border-red-500/50 text-emerald-300/70 hover:text-red-400 rounded-2xl transition-colors shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- বর্তমান জিকিরের নাম (বড় ও স্পষ্টভাবে প্রদর্শিত) -->
+        <div class="bg-emeraldCard/80 backdrop-blur-sm border border-emerald-800/50 rounded-2xl px-4 py-3 text-center shadow-inner">
+            <p class="text-xs text-mintAccent/80 font-medium tracking-wide mb-0.5">বর্তমান জিকির</p>
+            <h1 id="activeZikrTitle" class="text-2xl sm:text-3xl font-bold text-goldAccent leading-snug break-words">
+                সুবহানাল্লাহ
+            </h1>
+            <p id="activeZikrArabic" class="font-arabic text-xl sm:text-2xl text-emerald-100/90 mt-0.5 hidden"></p>
+        </div>
+    </header>
+
+    <!-- ২. মাঝের অংশ: বড় ইন্টারেক্টিভ তাসবিহ সার্কেল -->
+    <main class="flex-1 flex flex-col items-center justify-center my-2 relative">
+        <!-- সার্কেল কন্টেইনার (টাচ এরিয়া) -->
+        <div id="circleWrapper" onclick="incrementCount(event)" 
+            class="circle-container relative w-[68vw] h-[68vw] max-w-[300px] max-h-[300px] min-w-[230px] min-h-[230px] rounded-full flex items-center justify-center cursor-pointer select-none shadow-[0_0_50px_rgba(6,44,34,0.9),inset_0_0_30px_rgba(52,211,153,0.12)] bg-gradient-to-b from-emeraldCard to-emeraldDeep border-2 border-emerald-700/50">
+            
+            <!-- HTML5 ক্যানভাস যেখানে প্রতি টাচে বিন্দু (Dots) যুক্ত হবে -->
+            <canvas id="tasbihCanvas" class="absolute inset-0 w-full h-full rounded-full pointer-events-none"></canvas>
+
+            <!-- বৃত্তের মাঝখানে আজকের গণনা -->
+            <div class="relative z-10 flex flex-col items-center justify-center text-center pointer-events-none px-4">
+                <span class="text-xs sm:text-sm font-medium text-emerald-300/80 uppercase tracking-wider mb-1">আজকের গণনা</span>
+                <div id="todayCountDisplay" class="text-5xl sm:text-6xl font-bold text-white tracking-tight drop-shadow-[0_2px_10px_rgba(251,191,36,0.35)]">
+                    ০
+                </div>
+                <span id="cycleIndicator" class="mt-2 text-xs font-medium px-2.5 py-0.5 rounded-full bg-emeraldDeep/90 text-goldAccent border border-goldAccent/30">
+                    বৃত্তে টাচ করুন
+                </span>
+            </div>
+        </div>
+
+        <!-- বৃত্তের নিচে ছোট কন্ট্রোল বাটন (-1 এবং রিসেট) -->
+        <div class="flex items-center gap-4 mt-4">
+            <button onclick="decrementCount()" 
+                class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emeraldCard hover:bg-emeraldLight border border-emerald-700/50 text-emerald-200 text-sm font-medium active:scale-95 transition-all shadow">
+                <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/>
+                </svg>
+                <span>১ কমান</span>
+            </button>
+
+            <button onclick="openResetModal()" 
+                class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emeraldCard hover:bg-emeraldLight border border-emerald-700/50 text-emerald-200 text-sm font-medium active:scale-95 transition-all shadow">
+                <svg class="w-4 h-4 text-mintAccent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                <span>আজকের রিসেট</span>
+            </button>
+        </div>
+    </main>
+
+    <!-- ৩. নিচের অংশ: দৈনিক হিস্ট্রি এবং সর্বমোট গণনা -->
+    <footer class="w-full bg-emeraldCard/90 backdrop-blur-md border border-emerald-800/60 rounded-2xl p-3.5 shadow-xl">
+        <div class="flex items-center justify-between pb-2.5 mb-2 border-b border-emerald-800/60">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-goldAccent animate-pulse"></span>
+                <h2 class="text-sm sm:text-base font-semibold text-emerald-100">দৈনিক আমলের হিসাব</h2>
+            </div>
+            <div class="text-xs sm:text-sm bg-emeraldDeep px-3 py-1 rounded-full border border-emerald-700/50">
+                <span class="text-emerald-300">সর্বমোট: </span>
+                <span id="lifetimeTotalDisplay" class="font-bold text-goldAccent">০</span>
+                <span class="text-emerald-300"> বার</span>
+            </div>
+        </div>
+
+        <!-- তারিখ অনুযায়ী স্ক্রলযোগ্য তালিকা -->
+        <div id="historyList" class="max-h-32 sm:max-h-36 overflow-y-auto custom-scrollbar space-y-1.5 pr-1">
+            <!-- জাভাস্ক্রিপ্ট দিয়ে ডাইনামিকভাবে লোড হবে -->
+        </div>
+    </footer>
+
+    <!-- মোডাল ১: নতুন তাসবিহ যোগ করার ফর্ম -->
+    <div id="addModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-emeraldCard border border-emerald-700 rounded-3xl w-full max-w-sm p-6 shadow-2xl transform transition-all">
+            <h3 class="text-xl font-bold text-goldAccent mb-1">নতুন তাসবিহ যোগ করুন</h3>
+            <p class="text-xs text-emerald-300/80 mb-4">প্রতিদিন আমল করার জন্য আপনার পছন্দের জিকির সেভ করুন</p>
+            
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-sm font-medium text-emerald-100 mb-1">জিকিরের নাম (বাংলায়) *</label>
+                    <input type="text" id="newZikrName" placeholder="যেমন: লা ইলাহা ইল্লাল্লাহ" 
+                        class="w-full bg-emeraldDeep border border-emerald-700 rounded-xl px-3.5 py-2.5 text-white placeholder-emerald-600 focus:outline-none focus:border-goldAccent">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-emerald-100 mb-1">আরবি টেক্সট (ঐচ্ছিক)</label>
+                    <input type="text" id="newZikrArabic" placeholder="যেমন: لَا إِلٰهَ إِلَّا اللّٰهُ" dir="rtl"
+                        class="w-full font-arabic text-lg bg-emeraldDeep border border-emerald-700 rounded-xl px-3.5 py-2 text-white placeholder-emerald-600 focus:outline-none focus:border-goldAccent">
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5 mt-6">
+                <button onclick="closeModal('addModal')" 
+                    class="px-4 py-2 rounded-xl bg-emeraldDeep text-emerald-300 hover:text-white text-sm font-medium">
+                    বাতিল
+                </button>
+                <button onclick="saveNewTasbih()" 
+                    class="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-emeraldDeep font-bold text-sm shadow-lg">
+                    সেভ করুন
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- মোডাল ২: আজকের গণনা রিসেট কনফার্মেশন -->
+    <div id="resetModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-emeraldCard border border-emerald-700 rounded-3xl w-full max-w-xs p-5 text-center shadow-2xl">
+            <div class="w-12 h-12 rounded-full bg-amber-500/20 text-goldAccent flex items-center justify-center mx-auto mb-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-1">আজকের গণনা রিসেট করবেন?</h3>
+            <p class="text-xs text-emerald-300/80 mb-5">শুধুমাত্র আজকের গণনা ০ হয়ে যাবে, আগের দিনের হিস্ট্রি সুরক্ষিত থাকবে।</p>
+            <div class="flex items-center justify-center gap-3">
+                <button onclick="closeModal('resetModal')" class="flex-1 py-2 rounded-xl bg-emeraldDeep text-emerald-200 text-sm font-medium">না</button>
+                <button onclick="confirmResetToday()" class="flex-1 py-2 rounded-xl bg-amber-500 text-emeraldDeep font-bold text-sm">হ্যাঁ, রিসেট</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- মোডাল ৩: তাসবিহ ডিলিট কনফার্মেশন -->
+    <div id="deleteModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-emeraldCard border border-red-900/60 rounded-3xl w-full max-w-xs p-5 text-center shadow-2xl">
+            <div class="w-12 h-12 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center mx-auto mb-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-1">তাসবিহটি মুছে ফেলবেন?</h3>
+            <p class="text-xs text-emerald-300/80 mb-5">এই তাসবিহ এবং এর সব দিনের হিস্ট্রি স্থায়ীভাবে মুছে যাবে।</p>
+            <div class="flex items-center justify-center gap-3">
+                <button onclick="closeModal('deleteModal')" class="flex-1 py-2 rounded-xl bg-emeraldDeep text-emerald-200 text-sm font-medium">বাতিল</button>
+                <button onclick="confirmDeleteTasbih()" class="flex-1 py-2 rounded-xl bg-red-600 text-white font-bold text-sm">মুছে ফেলুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ছোট টোস্ট মেসেজ (alert এর পরিবর্তে) -->
+    <div id="toastMsg" class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-emeraldDeep border border-goldAccent/60 text-goldAccent text-xs font-medium px-4 py-2 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    </div>
+
+    <script>
+        // ==========================================
+        // ১. অ্যাপের স্টেট এবং ডিফল্ট ডেটা কাঠামো
+        // ==========================================
+        const STORAGE_KEY = 'personal_islamic_tasbih_v1';
+
+        const defaultTasbihs = [
+            { id: 't_1', name: 'সুবহানাল্লাহ', arabic: 'سُبْحَانَ اللّٰهِ' },
+            { id: 't_2', name: 'আলহামদুলিল্লাহ', arabic: 'اَلْحَمْدُ لِلّٰهِ' },
+            { id: 't_3', name: 'আল্লাহু আকবার', arabic: 'اَللّٰهُ أَكْبَرُ' },
+            { id: 't_4', name: 'আস্তাগফিরুল্লাহ', arabic: 'أَسْتَغْفِرُ اللّٰهَ' },
+            { id: 't_5', name: 'দরুদ শরীফ', arabic: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ' }
+        ];
+
+        let appData = {
+            tasbihs: [],
+            activeId: '',
+            // গঠন: { "t_1": { "2026-11-27": 33, "2026-11-26": 100 } }
+            records: {}
+        };
+
+        let lastKnownDate = '';
+        let rippleEffect = null; // টাচ করলে হালকা ওয়েভ ইফেক্টের জন্য
+
+        // ==========================================
+        // ২. তারিখ ও বাংলা সংখ্যা ফরম্যাটিং ফাংশন
+        // ==========================================
+        function getTodayKey() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function getYesterdayKey() {
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            const year = yesterday.getFullYear();
+            const month = String(yesterday.getMonth() + 1).padStart(2, '0');
+            const day = String(yesterday.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // ইংরেজি সংখ্যাকে বাংলা সংখ্যায় রূপান্তর
+        function toBengaliNumber(num) {
+            const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+            return String(num).replace(/\d/g, d => bnDigits[d]);
+        }
+
+        // YYYY-MM-DD তারিখকে সুন্দর বাংলা তারিখে রূপান্তর
+        function formatBanglaDate(dateStr) {
+            const today = getTodayKey();
+            const yesterday = getYesterdayKey();
+            if (dateStr === today) return 'আজ';
+            if (dateStr === yesterday) return 'গতকাল';
+
+            const months = [
+                'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
+                'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
+            ];
+            const [y, m, d] = dateStr.split('-');
+            const dayBn = toBengaliNumber(parseInt(d, 10));
+            const monthBn = months[parseInt(m, 10) - 1] || m;
+            const yearBn = toBengaliNumber(y);
+            return `${dayBn} ${monthBn}, ${yearBn}`;
+        }
+
+        // ==========================================
+        // ৩. লোকাল স্টোরেজ লোড ও সেভ
+        // ==========================================
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    appData = JSON.parse(saved);
+                } else {
+                    appData.tasbihs = [...defaultTasbihs];
+                    appData.activeId = defaultTasbihs[0].id;
+                    appData.records = {};
+                    saveData();
+                }
+
+                // যদি সব তাসবিহ মুছে ফেলা হয়ে থাকে
+                if (!appData.tasbihs || appData.tasbihs.length === 0) {
+                    appData.tasbihs = [...defaultTasbihs];
+                    appData.activeId = defaultTasbihs[0].id;
+                }
+                if (!appData.tasbihs.some(t => t.id === appData.activeId)) {
+                    appData.activeId = appData.tasbihs[0].id;
+                }
+            } catch (e) {
+                console.error('ডেটা লোড করতে সমস্যা হয়েছে:', e);
+                appData.tasbihs = [...defaultTasbihs];
+                appData.activeId = defaultTasbihs[0].id;
+            }
+            lastKnownDate = getTodayKey();
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                showToast('স্টোরেজ পূর্ণ হয়ে গেছে!');
+            }
+        }
+
+        // ==========================================
+        // ৪. তাসবিহ গণনা ও ডেইলি অটো-রিসেট লজিক
+        // ==========================================
+        function getTodayCount(tasbihId) {
+            const today = getTodayKey();
+            if (!appData.records[tasbihId]) return 0;
+            return appData.records[tasbihId][today] || 0;
+        }
+
+        function setTodayCount(tasbihId, count) {
+            const today = getTodayKey();
+            if (!appData.records[tasbihId]) {
+                appData.records[tasbihId] = {};
+            }
+            appData.records[tasbihId][today] = Math.max(0, count);
+            saveData();
+        }
+
+        // রাত ১২টা পার হলে স্বয়ংক্রিয়ভাবে নতুন দিনের ০ থেকে শুরু করার চেক
+        function checkDayRollover() {
+            const currentToday = getTodayKey();
+            if (currentToday !== lastKnownDate) {
+                lastKnownDate = currentToday;
+                updateUI();
+                showToast('নতুন দিন শুরু হয়েছে! আজকের গণনা ০ থেকে শুরু।');
+            }
+        }
+
+        // বৃত্তের ভেতর টাচ করলে ১ করে বাড়বে এবং বিন্দু যুক্ত হবে
+        function incrementCount(event) {
+            checkDayRollover();
+            const currentCount = getTodayCount(appData.activeId);
+            const newCount = currentCount + 1;
+            setTodayCount(appData.activeId, newCount);
+
+            // মোবাইলে হালকা ভাইব্রেশন (Haptic Feedback)
+            if (navigator.vibrate) {
+                if (newCount % 100 === 0) {
+                    navigator.vibrate([40, 40, 40]); // ১০০ পূর্ণ হলে বিশেষ ভাইব্রেশন
+                } else if (newCount % 33 === 0) {
+                    navigator.vibrate([35, 30, 35]); // ৩৩ পূর্ণ হলে হালকা ডাবল ভাইব্রেশন
+                } else {
+                    navigator.vibrate(22);
+                }
+            }
+
+            // টাচ রিপল অ্যানিমেশন সেট করা
+            rippleEffect = { alpha: 0.45, radius: 20 };
+            updateUI();
+        }
+
+        function decrementCount() {
+            checkDayRollover();
+            const currentCount = getTodayCount(appData.activeId);
+            if (currentCount > 0) {
+                setTodayCount(appData.activeId, currentCount - 1);
+                if (navigator.vibrate) navigator.vibrate(15);
+                updateUI();
+            } else {
+                showToast('আজকের গণনা ইতিমধ্যে ০ রয়েছে');
+            }
+        }
+
+        function confirmResetToday() {
+            setTodayCount(appData.activeId, 0);
+            closeModal('resetModal');
+            updateUI();
+            showToast('আজকের গণনা রিসেট করা হয়েছে');
+        }
+
+        // ==========================================
+        // ৫. বৃত্তের ভেতর বিন্দু (Dots) আঁকার ক্যানভাস ইঞ্জিন
+        // ==========================================
+        function drawCircleDots() {
+            const canvas = document.getElementById('tasbihCanvas');
+            const wrapper = document.getElementById('circleWrapper');
+            if (!canvas || !wrapper) return;
+
+            const dpr = window.devicePixelRatio || 1;
+            const rect = wrapper.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const width = rect.width;
+            const height = rect.height;
+            const cx = width / 2;
+            const cy = height / 2;
+            const outerRadius = Math.min(cx, cy) - 14;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // টাচ রিপল ইফেক্ট আঁকা
+            if (rippleEffect && rippleEffect.alpha > 0.01) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, rippleEffect.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(52, 211, 153, ${rippleEffect.alpha})`;
+                ctx.fill();
+                rippleEffect.radius += 12;
+                rippleEffect.alpha *= 0.84;
+                requestAnimationFrame(drawCircleDots);
+            }
+
+            // ভেতরের হালকা গাইড রিং
+            ctx.beginPath();
+            ctx.arc(cx, cy, outerRadius, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.14)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            const count = getTodayCount(appData.activeId);
+            if (count === 0) return;
+
+            // প্রতি চক্রে ১০০টি বিন্দু বাইরের রিংয়ে বসবে, ১০০ পার হলে ভেতরের রিংয়ে স্পাইরাল/লেয়ার তৈরি করবে
+            const dotsPerRing = 100;
+            const totalRings = Math.ceil(count / dotsPerRing);
+            // সর্বোচ্চ ৪টি রিং দৃশ্যমান থাকবে যাতে মাঝখানের লেখা ঢেকে না যায়
+            const visibleRings = Math.min(totalRings, 4);
+
+            for (let r = 0; r < visibleRings; r++) {
+                // সর্বশেষ রিংগুলো দেখানো হবে
+                const ringIndex = totalRings - visibleRings + r;
+                const isLatestRing = (ringIndex === totalRings - 1);
+                const dotsInThisRing = isLatestRing ? (count % dotsPerRing || dotsPerRing) : dotsPerRing;
+                
+                // প্রতিটি রিং একটু করে ভেতরের দিকে আসবে
+                const ringRadius = outerRadius - (r * 10);
+                if (ringRadius < 55) break;
+
+                for (let i = 0; i < dotsInThisRing; i++) {
+                    // ঘড়ির কাঁটার দিকে একদম উপর (-90 ডিগ্রি) থেকে বিন্দু শুরু হবে
+                    const angle = (i / dotsPerRing) * (Math.PI * 2) - (Math.PI / 2);
+                    const dotX = cx + Math.cos(angle) * ringRadius;
+                    const dotY = cy + Math.sin(angle) * ringRadius;
+
+                    const isLastAddedDot = isLatestRing && (i === dotsInThisRing - 1);
+
+                    ctx.beginPath();
+                    ctx.arc(dotX, dotY, isLastAddedDot ? 4.5 : 2.6, 0, Math.PI * 2);
+
+                    if (isLastAddedDot) {
+                        // সর্বশেষ টাচ করা বিন্দুটি উজ্জ্বল সোনালি ও গ্লোয়িং হবে
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.shadowColor = '#fbbf24';
+                        ctx.shadowBlur = 10;
+                    } else if (isLatestRing) {
+                        // বর্তমান চক্রের বিন্দুগুলো পুদিনা সবুজ ও সোনালি মিশ্রণ
+                        ctx.fillStyle = (i + 1) % 33 === 0 ? '#fbbf24' : '#34d399';
+                        ctx.shadowBlur = 0;
+                    } else {
+                        // পূর্ণ হয়ে যাওয়া আগের চক্রের বিন্দুগুলো হালকা সোনালি
+                        ctx.fillStyle = 'rgba(251, 191, 36, 0.35)';
+                        ctx.shadowBlur = 0;
+                    }
+                    ctx.fill();
+                }
+            }
+            ctx.shadowBlur = 0;
+        }
+
+        // ==========================================
+        // ৬. ইউজার ইন্টারফেস (UI) আপডেট
+        // ==========================================
+        function updateUI() {
+            const activeTasbih = appData.tasbihs.find(t => t.id === appData.activeId) || appData.tasbihs[0];
+            
+            // ১. ড্রপডাউন আপডেট
+            const selectEl = document.getElementById('tasbihSelect');
+            selectEl.innerHTML = appData.tasbihs.map(t => 
+                `<option value="${t.id}" ${t.id === activeTasbih.id ? 'selected' : ''}>${t.name}</option>`
+            ).join('');
+
+            // ডিলিট বাটন কেবল ১টির বেশি তাসবিহ থাকলে সক্রিয় থাকবে
+            const deleteBtn = document.getElementById('deleteTasbihBtn');
+            if (appData.tasbihs.length <= 1) {
+                deleteBtn.classList.add('opacity-40', 'pointer-events-none');
+            } else {
+                deleteBtn.classList.remove('opacity-40', 'pointer-events-none');
+            }
+
+            // ২. উপরের জিকিরের নাম আপডেট
+            document.getElementById('activeZikrTitle').textContent = activeTasbih.name;
+            const arabicEl = document.getElementById('activeZikrArabic');
+            if (activeTasbih.arabic && activeTasbih.arabic.trim() !== '') {
+                arabicEl.textContent = activeTasbih.arabic;
+                arabicEl.classList.remove('hidden');
+            } else {
+                arabicEl.classList.add('hidden');
+            }
+
+            // ৩. আজকের গণনা ও চক্র নির্দেশক আপডেট
+            const todayCount = getTodayCount(activeTasbih.id);
+            document.getElementById('todayCountDisplay').textContent = toBengaliNumber(todayCount);
+            
+            const cycleEl = document.getElementById('cycleIndicator');
+            if (todayCount === 0) {
+                cycleEl.textContent = 'বৃত্তে টাচ করে শুরু করুন';
+            } else {
+                const completedCycles = Math.floor(todayCount / 100);
+                const remainder = todayCount % 100;
+                if (completedCycles > 0) {
+                    cycleEl.textContent = `${toBengaliNumber(completedCycles)} শতক + ${toBengaliNumber(remainder)} বার`;
+                } else {
+                    cycleEl.textContent = `১০০ চক্রের মধ্যে ${toBengaliNumber(todayCount)}টি বিন্দু`;
+                }
+            }
+
+            // ৪. ক্যানভাসে বিন্দু আঁকা
+            drawCircleDots();
+
+            // ৫. নিচের হিস্ট্রি এবং সর্বমোট গণনা আপডেট
+            renderHistory(activeTasbih.id);
+        }
+
+        function renderHistory(tasbihId) {
+            const historyListEl = document.getElementById('historyList');
+            const totalEl = document.getElementById('lifetimeTotalDisplay');
+            const tasbihRecords = appData.records[tasbihId] || {};
+
+            // তারিখগুলো নতুন থেকে পুরাতন ক্রমে সাজানো
+            const dates = Object.keys(tasbihRecords)
+                .filter(date => tasbihRecords[date] > 0)
+                .sort((a, b) => b.localeCompare(a));
+
+            let lifetimeSum = 0;
+            dates.forEach(d => { lifetimeSum += tasbihRecords[d]; });
+            totalEl.textContent = toBengaliNumber(lifetimeSum);
+
+            if (dates.length === 0) {
+                historyListEl.innerHTML = `
+                    <div class="text-center py-4 text-xs text-emerald-400/70">
+                        এই তাসবিহটি এখনো গণনা শুরু হয়নি। উপরের বৃত্তে টাচ করুন।
+                    </div>
+                `;
+                return;
+            }
+
+            const today = getTodayKey();
+            historyListEl.innerHTML = dates.map(date => {
+                const count = tasbihRecords[date];
+                const isToday = date === today;
+                return `
+                    <div class="flex items-center justify-between px-3 py-2 rounded-xl ${isToday ? 'bg-emeraldLight/70 border border-goldAccent/30' : 'bg-emeraldDeep/60'}">
+                        <div class="flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full ${isToday ? 'bg-goldAccent' : 'bg-mintAccent/60'}"></span>
+                            <span class="text-xs sm:text-sm ${isToday ? 'text-goldAccent font-semibold' : 'text-emerald-100'}">
+                                ${formatBanglaDate(date)}
+                            </span>
+                        </div>
+                        <span class="text-xs sm:text-sm font-bold ${isToday ? 'text-white' : 'text-mintAccent'}">
+                            ${toBengaliNumber(count)} বার
+                        </span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // ৭. তাসবিহ পরিবর্তন, যোগ ও ডিলিট হ্যান্ডলার
+        // ==========================================
+        function handleTasbihChange() {
+            const selectEl = document.getElementById('tasbihSelect');
+            appData.activeId = selectEl.value;
+            saveData();
+            updateUI();
+        }
+
+        function openAddModal() {
+            document.getElementById('newZikrName').value = '';
+            document.getElementById('newZikrArabic').value = '';
+            openModal('addModal');
+            setTimeout(() => document.getElementById('newZikrName').focus(), 100);
+        }
+
+        function saveNewTasbih() {
+            const nameInput = document.getElementById('newZikrName').value.trim();
+            const arabicInput = document.getElementById('newZikrArabic').value.trim();
+
+            if (!nameInput) {
+                showToast('অনুগ্রহ করে জিকিরের নাম লিখুন');
+                return;
+            }
+
+            const newId = 't_' + Date.now();
+            appData.tasbihs.push({
+                id: newId,
+                name: nameInput,
+                arabic: arabicInput
+            });
+            appData.activeId = newId;
+            saveData();
+            closeModal('addModal');
+            updateUI();
+            showToast(`"${nameInput}" যোগ করা হয়েছে`);
+        }
+
+        function openResetModal() {
+            if (getTodayCount(appData.activeId) === 0) {
+                showToast('আজকের গণনা ইতিমধ্যে ০ রয়েছে');
+                return;
+            }
+            openModal('resetModal');
+        }
+
+        function openDeleteModal() {
+            if (appData.tasbihs.length <= 1) return;
+            openModal('deleteModal');
+        }
+
+        function confirmDeleteTasbih() {
+            if (appData.tasbihs.length <= 1) return;
+            const deletedId = appData.activeId;
+            appData.tasbihs = appData.tasbihs.filter(t => t.id !== deletedId);
+            delete appData.records[deletedId];
+            appData.activeId = appData.tasbihs[0].id;
+            saveData();
+            closeModal('deleteModal');
+            updateUI();
+            showToast('তাসবিহটি মুছে ফেলা হয়েছে');
+        }
+
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toastMsg');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        // ==========================================
+        // ৮. PWA ম্যানিফেস্ট জেনারেটর এবং ইনিশিয়ালাইজেশন
+        // ==========================================
+        function setupPWAManifest() {
+            const manifest = {
+                name: 'পার্সোনাল তাসবিহ কাউন্টার',
+                short_name: 'তাসবিহ',
+                start_url: '.',
+                display: 'standalone',
+                background_color: '#041f18',
+                theme_color: '#041f18',
+                description: 'প্রতিদিনের ব্যক্তিগত ইসলামিক তাসবিহ ও জিকির কাউন্টার',
+                icons: [
+                    {
+                        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23062c22'/%3E%3Ccircle cx='256' cy='256' r='170' fill='none' stroke='%23fbbf24' stroke-width='28'/%3E%3Ccircle cx='256' cy='86' r='24' fill='%2334d399'/%3E%3C/svg%3E",
+                        sizes: '512x512',
+                        type: 'image/svg+xml'
+                    }
+                ]
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(blob));
+        }
+
+        window.onload = function() {
+            setupPWAManifest();
+            loadData();
+            updateUI();
+
+            // স্ক্রিন রিসাইজ হলে ক্যানভাস পুনরায় আঁকা
+            window.addEventListener('resize', drawCircleDots);
+
+            // অ্যাপ ব্যাকগ্রাউন্ড থেকে ফিরলে বা প্রতি মিনিটে নতুন দিন হয়েছে কিনা চেক করা
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) checkDayRollover();
+            });
+            setInterval(checkDayRollover, 30000);
+        };
+    </script>
+</body>
+  </html>
