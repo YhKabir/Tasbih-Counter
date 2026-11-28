@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#05231b" />
-  <title>তাসবিহ কাউন্টার — রুটিন ও জিকির অ্যাপ</title>
+  <title>তাসবিহ কাউন্টার — আরবি, বাংলা ও অর্থসহ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -42,7 +42,7 @@
     }
     .arabic-text {
       font-family: 'Amiri', serif;
-      line-height: 1.5;
+      line-height: 1.55;
       direction: rtl;
     }
     input, select {
@@ -82,7 +82,7 @@
       </button>
     </header>
 
-    <!-- Active Zikr Card -->
+    <!-- Active Zikr Card: Arabic -> Bangla Pronunciation -> Bangla Meaning -->
     <section class="bg-emeraldCard/75 border border-emerald-500/20 rounded-2xl px-4 py-3 text-center shadow-lg">
       <div class="flex items-center justify-between text-[11px] text-emerald-200/75 mb-1">
         <span id="routineBadge" class="bg-emeraldDark/80 border border-emerald-500/20 px-2.5 py-0.5 rounded-full text-goldAccent font-medium">
@@ -91,14 +91,22 @@
         <span id="stepIndicatorText">ধাপ ১ / ৩</span>
       </div>
 
-      <div id="arabicDisplay" class="arabic-text text-3xl sm:text-4xl font-bold text-goldAccent my-1">
+      <!-- 1. Arabic -->
+      <div id="arabicDisplay" class="arabic-text text-3xl sm:text-4xl font-bold text-goldAccent mt-1">
         سُبْحَانَ اللَّهِ
       </div>
-      <div id="banglaDisplay" class="text-sm sm:text-base font-medium text-emerald-100/90">
+
+      <!-- 2. Bangla Pronunciation -->
+      <div id="banglaDisplay" class="text-base sm:text-lg font-semibold text-emerald-50 mt-0.5">
         সুবহানাল্লাহ
       </div>
 
-      <!-- Quick Target Selector (for single zikr or overriding current step) -->
+      <!-- 3. Bangla Meaning -->
+      <div id="meaningDisplay" class="text-xs sm:text-sm text-emerald-200/85 mt-1 leading-snug">
+        অর্থ: আল্লাহ অতি পবিত্র
+      </div>
+
+      <!-- Quick Target Selector -->
       <div class="mt-2.5 pt-2 border-t border-emerald-500/15 flex items-center justify-center gap-2">
         <span class="text-xs text-emerald-200/75 mr-1">বর্তমান টার্গেট:</span>
         <button data-target="33" class="target-btn px-2.5 py-0.5 rounded-lg text-xs font-bold border transition">৩৩</button>
@@ -147,12 +155,12 @@
       </div>
     </section>
 
-    <!-- Routine Steps Live Breakdown (Which Zikr read how many times today) -->
+    <!-- Routine Steps Live Breakdown -->
     <section class="bg-emeraldCard/80 border border-emerald-500/25 rounded-2xl p-4 shadow-lg">
       <div class="flex items-center justify-between mb-2.5">
         <div>
           <h2 class="text-sm font-bold text-emerald-50">কোনটি কতবার পড়া হয়েছে (আজ)</h2>
-          <p id="cumulativeHint" class="text-[11px] text-emerald-200/70">জিকির পূর্ণ হলে টিউন বেজে পরেরটি আসবে</p>
+          <p class="text-[11px] text-emerald-200/70">জিকির পূর্ণ হলে টিউন বেজে পরেরটি আসবে</p>
         </div>
         <div class="text-right">
           <span class="text-[11px] text-emerald-200/70 block">মোট গণনা</span>
@@ -196,7 +204,7 @@
 
         <div class="space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-emerald-200">ভেতরের জিকিরসমূহ:</span>
+            <span class="text-xs font-semibold text-emerald-200">ভেতরের জিকিরসমূহ (আরবি, বাংলা ও অর্থ):</span>
             <button
               id="addStepRowBtn"
               type="button"
@@ -228,25 +236,50 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'personal_tasbih_routines_v3';
+    const STORAGE_KEY = 'personal_tasbih_routines_v4';
 
     const DEFAULT_ROUTINES = [
       {
         id: 'morning_tasbih',
         title: 'সকালের তাসবিহ (৩৩×৩)',
         steps: [
-          { arabic: 'سُبْحَانَ اللَّهِ', bangla: 'সুবহানাল্লাহ', target: 33 },
-          { arabic: 'الْحَمْدُ لِلَّهِ', bangla: 'আলহামদুলিল্লাহ', target: 33 },
-          { arabic: 'اللَّهُ أَكْبَرُ', bangla: 'আল্লাহু আকবার', target: 33 },
+          {
+            arabic: 'سُبْحَانَ اللَّهِ',
+            bangla: 'সুবহানাল্লাহ',
+            meaning: 'আল্লাহ অতি পবিত্র ও মহান',
+            target: 33,
+          },
+          {
+            arabic: 'الْحَمْدُ لِلَّهِ',
+            bangla: 'আলহামদুলিল্লাহ',
+            meaning: 'সকল প্রশংসা একমাত্র আল্লাহর জন্য',
+            target: 33,
+          },
+          {
+            arabic: 'اللَّهُ أَكْبَرُ',
+            bangla: 'আল্লাহু আকবার',
+            meaning: 'আল্লাহ সর্বশ্রেষ্ঠ',
+            target: 33,
+          },
         ],
-        logs: {}, // { 'YYYY-MM-DD': [countStep0, countStep1, countStep2] }
+        logs: {},
       },
       {
         id: 'evening_tasbih',
         title: 'বিকালের তাসবিহ',
         steps: [
-          { arabic: 'أَسْتَغْفِرُ اللَّهَ', bangla: 'আস্তাগফিরুল্লাহ', target: 100 },
-          { arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', bangla: 'সুবহানাল্লাহি ওয়া বিহামদিহি', target: 100 },
+          {
+            arabic: 'أَسْتَغْفِرُ اللَّهَ',
+            bangla: 'আস্তাগফিরুল্লাহ',
+            meaning: 'আমি আল্লাহর কাছে ক্ষমা প্রার্থনা করছি',
+            target: 100,
+          },
+          {
+            arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',
+            bangla: 'সুবহানাল্লাহি ওয়া বিহামদিহি',
+            meaning: 'আল্লাহ পবিত্র এবং সকল প্রশংসা তাঁরই',
+            target: 100,
+          },
         ],
         logs: {},
       },
@@ -254,7 +287,12 @@
         id: 'durood_sharif',
         title: 'দরুদ শরীফ',
         steps: [
-          { arabic: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ', bangla: 'আল্লাহুম্মা সাল্লি আলা মুহাম্মাদ', target: 100 },
+          {
+            arabic: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ',
+            bangla: 'আল্লাহুম্মা সাল্লি আলা মুহাম্মাদিওঁ ওয়া আলা আলি মুহাম্মাদ',
+            meaning: 'হে আল্লাহ! মুহাম্মাদ (সা.) ও তাঁর পরিবারবর্গের ওপর রহমত বর্ষণ করুন',
+            target: 100,
+          },
         ],
         logs: {},
       },
@@ -294,7 +332,6 @@
       });
     }
 
-    // Pleasant Web Audio Chime when a zikr step or routine finishes
     let audioCtx = null;
     function playCompletionTone(isFullRoutineComplete = false) {
       if (!state.soundEnabled) return;
@@ -323,9 +360,7 @@
           osc.start(now + idx * 0.11);
           osc.stop(now + idx * 0.11 + 0.38);
         });
-      } catch (e) {
-        // Ignore audio errors on restricted devices
-      }
+      } catch (e) {}
     }
 
     function loadState() {
@@ -392,7 +427,6 @@
       return routine.logs[today];
     }
 
-    // Determine which step should be active for today when switching routines
     function syncActiveStepForToday(routine) {
       const counts = getTodayStepCounts(routine);
       const firstIncomplete = routine.steps.findIndex(
@@ -401,10 +435,6 @@
       state.activeStepIndex = firstIncomplete !== -1 ? firstIncomplete : 0;
     }
 
-    // Circle math:
-    // - 33 => 33 dots; 100 or >100 (e.g. 1000) => max 100 dots
-    // - Completes cycle => circle shows 0 and next tap starts from 1
-    // - For 1000 target, step count keeps counting 100, 101, 102... up to 1000
     function getCircleMetrics(target, currentCount) {
       const safeTarget = Number(target) || 33;
       const dotCapacity = safeTarget === 33 ? 33 : Math.min(100, safeTarget);
@@ -472,13 +502,22 @@
         selectEl.appendChild(opt);
       });
 
-      // Active step header
+      // Active step header: Arabic -> Bangla -> Meaning
       document.getElementById('routineBadge').textContent = routine.title;
       document.getElementById('stepIndicatorText').textContent = `ধাপ ${toBnNum(
         state.activeStepIndex + 1
       )} / ${toBnNum(routine.steps.length)}`;
       document.getElementById('arabicDisplay').textContent = step.arabic || 'ذِكْرٌ';
       document.getElementById('banglaDisplay').textContent = step.bangla;
+
+      const meaningEl = document.getElementById('meaningDisplay');
+      if (step.meaning && step.meaning.trim() !== '') {
+        meaningEl.textContent = `অর্থ: ${step.meaning}`;
+        meaningEl.classList.remove('hidden');
+      } else {
+        meaningEl.textContent = '';
+        meaningEl.classList.add('hidden');
+      }
 
       // Quick Target Buttons
       document.querySelectorAll('.target-btn').forEach((btn) => {
@@ -495,7 +534,7 @@
       document.getElementById('cycleCountDisplay').textContent = toBnNum(circleCount);
       document.getElementById('cycleSubInfo').textContent = `${toBnNum(stepCount)} / ${toBnNum(target)}`;
 
-      // Routine Steps List (shows which zikr read how many times today)
+      // Routine Steps List (shows Arabic, Bangla, Meaning & count)
       const stepsListEl = document.getElementById('routineStepsList');
       stepsListEl.innerHTML = '';
       let todayRoutineSum = 0;
@@ -508,14 +547,14 @@
         const isCurrent = idx === state.activeStepIndex;
 
         const li = document.createElement('li');
-        li.className = `flex items-center justify-between px-3 py-2 rounded-xl border text-xs cursor-pointer transition ${
+        li.className = `flex items-center justify-between px-3 py-2.5 rounded-xl border text-xs cursor-pointer transition ${
           isCurrent
             ? 'bg-emeraldSoft/90 border-goldAccent/70 shadow-sm'
             : 'bg-emeraldDark/65 border-emerald-500/15 hover:border-emerald-400/35'
         }`;
         li.innerHTML = `
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${
+          <div class="flex items-start gap-2.5 min-w-0 pr-2">
+            <span class="w-5 h-5 mt-0.5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${
               isDone
                 ? 'bg-emerald-400 text-emeraldDark'
                 : isCurrent
@@ -524,16 +563,21 @@
             }">
               ${isDone ? '✓' : toBnNum(idx + 1)}
             </span>
-            <div class="truncate">
-              <span class="font-semibold text-emerald-50">${s.bangla}</span>
+            <div class="min-w-0">
               ${
                 s.arabic
-                  ? `<span class="arabic-text text-sm text-goldAccent/90 mr-1.5">(${s.arabic})</span>`
+                  ? `<div class="arabic-text text-base font-bold text-goldAccent leading-snug text-right">${s.arabic}</div>`
+                  : ''
+              }
+              <div class="font-semibold text-emerald-50 truncate">${s.bangla}</div>
+              ${
+                s.meaning
+                  ? `<div class="text-[11px] text-emerald-200/75 truncate">অর্থ: ${s.meaning}</div>`
                   : ''
               }
             </div>
           </div>
-          <span class="font-bold tabular-nums shrink-0 ml-2 ${
+          <span class="font-bold tabular-nums shrink-0 ml-1 ${
             isDone ? 'text-emerald-300' : 'text-goldAccent'
           }">
             ${toBnNum(c)} / ${toBnNum(t)}
@@ -574,7 +618,7 @@
       document.getElementById('allTimeTotalText').textContent = `সর্বমোট: ${toBnNum(allTimeSum)}`;
     }
 
-    // Main Circle Tap Handler with Dynamic Auto-Advance & Tone
+    // Main Circle Tap Handler
     document.getElementById('tasbihCircleBtn').addEventListener('click', () => {
       const routine = getActiveRoutine();
       const counts = getTodayStepCounts(routine);
@@ -586,14 +630,12 @@
       counts[idx] = nextCount;
 
       if (nextCount === target) {
-        // Current Zikr target completed!
         const hasNextStep = idx + 1 < routine.steps.length;
         if (hasNextStep) {
           playCompletionTone(false);
           if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
           state.activeStepIndex = idx + 1;
         } else {
-          // Entire routine completed!
           playCompletionTone(true);
           if (navigator.vibrate) navigator.vibrate([80, 50, 80, 50, 100]);
           state.activeStepIndex = 0;
@@ -612,7 +654,7 @@
       renderUI();
     });
 
-    // Undo 1 count on current step
+    // Undo 1 count
     document.getElementById('undoBtn').addEventListener('click', () => {
       const routine = getActiveRoutine();
       const counts = getTodayStepCounts(routine);
@@ -624,7 +666,7 @@
       }
     });
 
-    // Reset today's counts for active routine
+    // Reset today's counts
     document.getElementById('resetTodayBtn').addEventListener('click', () => {
       const routine = getActiveRoutine();
       const counts = getTodayStepCounts(routine);
@@ -640,7 +682,7 @@
       }
     });
 
-    // Quick Target Change for active step
+    // Quick Target Change
     document.querySelectorAll('.target-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const routine = getActiveRoutine();
@@ -658,7 +700,7 @@
       renderUI();
     });
 
-    // Change Routine from Dropdown
+    // Change Routine
     document.getElementById('routineSelect').addEventListener('change', (e) => {
       state.activeRoutineId = e.target.value;
       const routine = getActiveRoutine();
@@ -667,11 +709,11 @@
       renderUI();
     });
 
-    // Modal: Dynamic Step Rows Builder
+    // Modal Builder with Arabic, Bangla, Meaning & Target
     const addModal = document.getElementById('addModal');
     const stepInputsContainer = document.getElementById('stepInputsContainer');
 
-    function createStepInputRow(defaultArabic = '', defaultBangla = '', defaultTarget = 33) {
+    function createStepInputRow(defaultArabic = '', defaultBangla = '', defaultMeaning = '', defaultTarget = 33) {
       const row = document.createElement('div');
       row.className = 'bg-emeraldDark/90 border border-emerald-500/25 rounded-xl p-2.5 space-y-2 relative';
       row.innerHTML = `
@@ -679,7 +721,7 @@
           <input
             type="text"
             class="step-arabic arabic-text flex-1 bg-emeraldCard border border-emerald-500/25 rounded-lg px-2.5 py-1.5 text-base text-goldAccent focus:outline-none focus:border-goldAccent"
-            placeholder="আরবি (ঐচ্ছিক)"
+            placeholder="১. আরবি লিখুন (ঐচ্ছিক)"
             value="${defaultArabic}"
           />
           <button type="button" class="remove-row-btn text-rose-300 hover:text-rose-200 text-xs px-1.5 py-1" title="মুছুন">✕</button>
@@ -689,7 +731,7 @@
             type="text"
             required
             class="step-bangla flex-1 bg-emeraldCard border border-emerald-500/25 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-goldAccent"
-            placeholder="বাংলা জিকিরের নাম *"
+            placeholder="২. বাংলা উচ্চারণ *"
             value="${defaultBangla}"
           />
           <input
@@ -698,7 +740,16 @@
             max="100000"
             required
             class="step-target w-20 bg-emeraldCard border border-emerald-500/25 rounded-lg px-2 py-1.5 text-xs text-goldAccent font-bold text-center focus:outline-none focus:border-goldAccent"
+            title="কতবার পড়বেন"
             value="${defaultTarget}"
+          />
+        </div>
+        <div>
+          <input
+            type="text"
+            class="step-meaning w-full bg-emeraldCard border border-emerald-500/25 rounded-lg px-2.5 py-1.5 text-xs text-emerald-100 focus:outline-none focus:border-goldAccent"
+            placeholder="৩. বাংলা অর্থ (ঐচ্ছিক)"
+            value="${defaultMeaning}"
           />
         </div>
       `;
@@ -713,7 +764,7 @@
     function openAddModal() {
       document.getElementById('routineTitleInput').value = '';
       stepInputsContainer.innerHTML = '';
-      createStepInputRow('سُبْحَانَ اللَّهِ', 'সুবহানাল্লাহ', 33);
+      createStepInputRow('سُبْحَانَ اللَّهِ', 'সুবহানাল্লাহ', 'আল্লাহ অতি পবিত্র ও মহান', 33);
       addModal.classList.remove('hidden');
       addModal.classList.add('flex');
     }
@@ -727,7 +778,7 @@
     document.getElementById('closeAddModalBtn').addEventListener('click', closeAddModal);
     document.getElementById('cancelModalBtn').addEventListener('click', closeAddModal);
     document.getElementById('addStepRowBtn').addEventListener('click', () => {
-      createStepInputRow('', '', 33);
+      createStepInputRow('', '', '', 33);
     });
 
     document.getElementById('addRoutineForm').addEventListener('submit', (e) => {
@@ -740,9 +791,10 @@
       rows.forEach((row) => {
         const arabic = row.querySelector('.step-arabic').value.trim();
         const bangla = row.querySelector('.step-bangla').value.trim();
+        const meaning = row.querySelector('.step-meaning').value.trim();
         const target = Math.max(1, Number(row.querySelector('.step-target').value) || 33);
         if (bangla) {
-          steps.push({ arabic, bangla, target });
+          steps.push({ arabic, bangla, meaning, target });
         }
       });
 
@@ -762,7 +814,6 @@
       renderUI();
     });
 
-    // Auto-reset at midnight while open
     let lastKnownDate = getTodayKey();
     setInterval(() => {
       const currentDate = getTodayKey();
@@ -773,7 +824,6 @@
       }
     }, 30000);
 
-    // Initialize
     syncActiveStepForToday(getActiveRoutine());
     renderUI();
   </script>
