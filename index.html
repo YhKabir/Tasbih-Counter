@@ -51,7 +51,7 @@
   </style>
 </head>
 <body class="font-bengali flex flex-col items-center px-4 py-4">
-  <div class="w-full max-w-md flex flex-col gap-3.5 pb-10">
+  <div class="w-full max-w-md flex flex-col gap-4 pb-8">
 
     <!-- Top Bar: Routine / Zikr Selector & Sound / Add Controls -->
     <header class="flex items-center justify-between gap-2">
@@ -82,8 +82,8 @@
       </button>
     </header>
 
-    <!-- Active Zikr Card: Arabic -> Bangla Pronunciation -> Bangla Meaning -->
-    <section class="bg-emeraldCard/75 border border-emerald-500/20 rounded-2xl px-4 py-3 text-center shadow-lg">
+    <!-- Active Zikr Card: Arabic -> Bangla Pronunciation -> Bangla Meaning + Editable Target Input -->
+    <section class="bg-emeraldCard/75 border border-emerald-500/20 rounded-2xl px-4 py-3.5 text-center shadow-lg">
       <div class="flex items-center justify-between text-[11px] text-emerald-200/75 mb-1">
         <span id="routineBadge" class="bg-emeraldDark/80 border border-emerald-500/20 px-2.5 py-0.5 rounded-full text-goldAccent font-medium">
           সকালের তাসবিহ
@@ -103,20 +103,25 @@
 
       <!-- 3. Bangla Meaning -->
       <div id="meaningDisplay" class="text-xs sm:text-sm text-emerald-200/85 mt-1 leading-snug">
-        অর্থ: আল্লাহ অতি পবিত্র
+        অর্থ: আল্লাহ অতি পবিত্র ও মহান
       </div>
 
-      <!-- Quick Target Selector -->
-      <div class="mt-2.5 pt-2 border-t border-emerald-500/15 flex items-center justify-center gap-2">
-        <span class="text-xs text-emerald-200/75 mr-1">বর্তমান টার্গেট:</span>
-        <button data-target="33" class="target-btn px-2.5 py-0.5 rounded-lg text-xs font-bold border transition">৩৩</button>
-        <button data-target="100" class="target-btn px-2.5 py-0.5 rounded-lg text-xs font-bold border transition">১০০</button>
-        <button data-target="1000" class="target-btn px-2.5 py-0.5 rounded-lg text-xs font-bold border transition">১০০০</button>
+      <!-- Editable Target Input -->
+      <div class="mt-3 pt-2.5 border-t border-emerald-500/15 flex items-center justify-center gap-2">
+        <label for="currentTargetInput" class="text-xs text-emerald-200/85">কতবার পড়বেন:</label>
+        <input
+          id="currentTargetInput"
+          type="number"
+          min="1"
+          max="100000"
+          class="w-24 bg-emeraldDark border border-goldAccent/40 rounded-xl px-2.5 py-1 text-center text-sm font-bold text-goldAccent focus:outline-none focus:border-goldAccent tabular-nums"
+        />
+        <span class="text-xs text-emerald-200/75">বার</span>
       </div>
     </section>
 
     <!-- Large Interactive Tasbih Circle -->
-    <section class="flex flex-col items-center justify-center my-0.5">
+    <section class="flex flex-col items-center justify-center my-1">
       <button
         id="tasbihCircleBtn"
         type="button"
@@ -137,7 +142,7 @@
       </button>
 
       <!-- Action Controls -->
-      <div class="flex items-center gap-2.5 mt-3.5">
+      <div class="flex flex-wrap items-center justify-center gap-2.5 mt-4">
         <button
           id="undoBtn"
           type="button"
@@ -150,34 +155,15 @@
           type="button"
           class="bg-emeraldCard/85 hover:bg-emeraldSoft border border-rose-500/30 text-rose-200 px-3.5 py-2 rounded-xl text-xs font-semibold active:scale-95 transition"
         >
-          আজকের গণনা রিসেট
+          আজকের রিসেট
         </button>
-      </div>
-    </section>
-
-    <!-- Routine Steps Live Breakdown -->
-    <section class="bg-emeraldCard/80 border border-emerald-500/25 rounded-2xl p-4 shadow-lg">
-      <div class="flex items-center justify-between mb-2.5">
-        <div>
-          <h2 class="text-sm font-bold text-emerald-50">কোনটি কতবার পড়া হয়েছে (আজ)</h2>
-          <p class="text-[11px] text-emerald-200/70">জিকির পূর্ণ হলে টিউন বেজে পরেরটি আসবে</p>
-        </div>
-        <div class="text-right">
-          <span class="text-[11px] text-emerald-200/70 block">মোট গণনা</span>
-          <span id="routineTodayTotalDisplay" class="text-xl font-bold text-goldAccent tabular-nums">০</span>
-        </div>
-      </div>
-
-      <!-- Steps List -->
-      <ul id="routineStepsList" class="space-y-2 mb-3"></ul>
-
-      <!-- Date-wise History for Selected Routine -->
-      <div class="border-t border-emerald-500/15 pt-3">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-xs font-bold text-emerald-200">তারিখ অনুযায়ী হিসাব</h3>
-          <span id="allTimeTotalText" class="text-xs text-emerald-300/85 tabular-nums">সর্বমোট: ০</span>
-        </div>
-        <ul id="historyList" class="space-y-1.5 max-h-36 overflow-y-auto pr-1 text-xs"></ul>
+        <button
+          id="openHistoryModalBtn"
+          type="button"
+          class="bg-goldAccent/15 hover:bg-goldAccent/25 border border-goldAccent/50 text-goldAccent px-4 py-2 rounded-xl text-xs font-bold active:scale-95 transition"
+        >
+          📜 হিস্টরি
+        </button>
       </div>
     </section>
   </div>
@@ -204,7 +190,7 @@
 
         <div class="space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-emerald-200">ভেতরের জিকিরসমূহ (আরবি, বাংলা ও অর্থ):</span>
+            <span class="text-xs font-semibold text-emerald-200">ভেতরের জিকির ও কতবার পড়বেন:</span>
             <button
               id="addStepRowBtn"
               type="button"
@@ -235,8 +221,59 @@
     </div>
   </div>
 
+  <!-- History Popup Modal (Date Picker + Per-Zikr Read / Remaining Details) -->
+  <div id="historyModal" class="fixed inset-0 bg-black/80 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="w-full max-w-md bg-emeraldCard border border-emerald-500/35 rounded-2xl p-5 shadow-2xl max-h-[90dvh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-emerald-500/15">
+        <div>
+          <h3 class="text-base font-bold text-goldAccent">তাসবিহ হিস্টরি</h3>
+          <p id="historyRoutineSubtitle" class="text-[11px] text-emerald-200/75"></p>
+        </div>
+        <button id="closeHistoryModalBtn" type="button" class="text-emerald-200 hover:text-white text-lg px-1">✕</button>
+      </div>
+
+      <!-- Date Selector -->
+      <div class="my-3 flex items-center justify-between gap-2 bg-emeraldDark/75 border border-emerald-500/20 rounded-xl p-2.5">
+        <label for="historyDatePicker" class="text-xs font-semibold text-emerald-100 shrink-0">তারিখ সিলেক্ট করুন:</label>
+        <div class="flex items-center gap-1.5">
+          <input
+            id="historyDatePicker"
+            type="date"
+            class="bg-emeraldCard border border-goldAccent/40 rounded-lg px-2.5 py-1 text-xs text-goldAccent font-semibold focus:outline-none"
+          />
+          <button
+            id="jumpTodayBtn"
+            type="button"
+            class="bg-emeraldSoft hover:bg-emerald-700 text-emerald-50 text-[11px] font-semibold px-2 py-1 rounded-lg border border-emerald-500/25"
+          >
+            আজ
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary for Selected Date -->
+      <div id="historyDateSummary" class="flex items-center justify-between bg-emeraldDark/50 rounded-xl px-3 py-2 mb-3 text-xs border border-emerald-500/15"></div>
+
+      <!-- Zikr-by-Zikr Breakdown for Selected Date -->
+      <div class="overflow-y-auto space-y-2 pr-0.5 flex-1">
+        <div class="text-xs font-bold text-emerald-200 mb-1">এই তারিখের জিকির অনুযায়ী হিসাব:</div>
+        <ul id="historyZikrBreakdown" class="space-y-2"></ul>
+      </div>
+
+      <div class="pt-3 mt-3 border-t border-emerald-500/15 flex justify-end">
+        <button
+          id="doneHistoryModalBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-xs font-bold bg-goldAccent text-emeraldDark"
+        >
+          বন্ধ করুন
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = 'personal_tasbih_routines_v4';
+    const STORAGE_KEY = 'personal_tasbih_routines_v5';
 
     const DEFAULT_ROUTINES = [
       {
@@ -415,16 +452,20 @@
       return state.routines.find((r) => r.id === state.activeRoutineId) || state.routines[0];
     }
 
-    function getTodayStepCounts(routine) {
-      const today = getTodayKey();
+    function getCountsForDate(routine, dateKey, createIfMissing = false) {
       if (!routine.logs) routine.logs = {};
-      if (!Array.isArray(routine.logs[today])) {
-        routine.logs[today] = routine.steps.map(() => 0);
+      if (!Array.isArray(routine.logs[dateKey])) {
+        if (!createIfMissing) return routine.steps.map(() => 0);
+        routine.logs[dateKey] = routine.steps.map(() => 0);
       }
-      while (routine.logs[today].length < routine.steps.length) {
-        routine.logs[today].push(0);
+      while (routine.logs[dateKey].length < routine.steps.length) {
+        routine.logs[dateKey].push(0);
       }
-      return routine.logs[today];
+      return routine.logs[dateKey];
+    }
+
+    function getTodayStepCounts(routine) {
+      return getCountsForDate(routine, getTodayKey(), true);
     }
 
     function syncActiveStepForToday(routine) {
@@ -488,8 +529,7 @@
       const target = Number(step.target) || 33;
 
       // Sound icon
-      const soundBtn = document.getElementById('soundToggleBtn');
-      soundBtn.textContent = state.soundEnabled ? '🔔' : '🔕';
+      document.getElementById('soundToggleBtn').textContent = state.soundEnabled ? '🔔' : '🔕';
 
       // Routine Dropdown
       const selectEl = document.getElementById('routineSelect');
@@ -502,7 +542,7 @@
         selectEl.appendChild(opt);
       });
 
-      // Active step header: Arabic -> Bangla -> Meaning
+      // Active step display: Arabic -> Bangla -> Meaning
       document.getElementById('routineBadge').textContent = routine.title;
       document.getElementById('stepIndicatorText').textContent = `ধাপ ${toBnNum(
         state.activeStepIndex + 1
@@ -519,104 +559,28 @@
         meaningEl.classList.add('hidden');
       }
 
-      // Quick Target Buttons
-      document.querySelectorAll('.target-btn').forEach((btn) => {
-        const val = Number(btn.dataset.target);
-        const active = val === target;
-        btn.className = active
-          ? 'target-btn px-2.5 py-0.5 rounded-lg text-xs font-bold border bg-goldAccent text-emeraldDark border-goldAccent transition'
-          : 'target-btn px-2.5 py-0.5 rounded-lg text-xs font-bold border bg-emeraldDark/80 text-emerald-200 border-emerald-500/25 hover:border-goldAccent/50 transition';
-      });
+      // Target input box (only update value if not currently typing inside it)
+      const targetInputEl = document.getElementById('currentTargetInput');
+      if (document.activeElement !== targetInputEl) {
+        targetInputEl.value = target;
+      }
 
       // Circle & Dots
       const { dotCapacity, circleCount, litDots } = getCircleMetrics(target, stepCount);
       renderDots(dotCapacity, litDots);
       document.getElementById('cycleCountDisplay').textContent = toBnNum(circleCount);
       document.getElementById('cycleSubInfo').textContent = `${toBnNum(stepCount)} / ${toBnNum(target)}`;
-
-      // Routine Steps List (shows Arabic, Bangla, Meaning & count)
-      const stepsListEl = document.getElementById('routineStepsList');
-      stepsListEl.innerHTML = '';
-      let todayRoutineSum = 0;
-
-      routine.steps.forEach((s, idx) => {
-        const c = counts[idx] || 0;
-        todayRoutineSum += c;
-        const t = Number(s.target) || 33;
-        const isDone = c >= t;
-        const isCurrent = idx === state.activeStepIndex;
-
-        const li = document.createElement('li');
-        li.className = `flex items-center justify-between px-3 py-2.5 rounded-xl border text-xs cursor-pointer transition ${
-          isCurrent
-            ? 'bg-emeraldSoft/90 border-goldAccent/70 shadow-sm'
-            : 'bg-emeraldDark/65 border-emerald-500/15 hover:border-emerald-400/35'
-        }`;
-        li.innerHTML = `
-          <div class="flex items-start gap-2.5 min-w-0 pr-2">
-            <span class="w-5 h-5 mt-0.5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${
-              isDone
-                ? 'bg-emerald-400 text-emeraldDark'
-                : isCurrent
-                ? 'bg-goldAccent text-emeraldDark'
-                : 'bg-emeraldCard text-emerald-200'
-            }">
-              ${isDone ? '✓' : toBnNum(idx + 1)}
-            </span>
-            <div class="min-w-0">
-              ${
-                s.arabic
-                  ? `<div class="arabic-text text-base font-bold text-goldAccent leading-snug text-right">${s.arabic}</div>`
-                  : ''
-              }
-              <div class="font-semibold text-emerald-50 truncate">${s.bangla}</div>
-              ${
-                s.meaning
-                  ? `<div class="text-[11px] text-emerald-200/75 truncate">অর্থ: ${s.meaning}</div>`
-                  : ''
-              }
-            </div>
-          </div>
-          <span class="font-bold tabular-nums shrink-0 ml-1 ${
-            isDone ? 'text-emerald-300' : 'text-goldAccent'
-          }">
-            ${toBnNum(c)} / ${toBnNum(t)}
-          </span>
-        `;
-        li.addEventListener('click', () => {
-          state.activeStepIndex = idx;
-          saveState();
-          renderUI();
-        });
-        stepsListEl.appendChild(li);
-      });
-
-      document.getElementById('routineTodayTotalDisplay').textContent = toBnNum(todayRoutineSum);
-
-      // Date-wise history
-      const logs = routine.logs || {};
-      const sortedDates = Object.keys(logs).sort((a, b) => b.localeCompare(a));
-      const historyList = document.getElementById('historyList');
-      historyList.innerHTML = '';
-
-      let allTimeSum = 0;
-      sortedDates.forEach((dateKey) => {
-        const arr = Array.isArray(logs[dateKey]) ? logs[dateKey] : [];
-        const daySum = arr.reduce((acc, v) => acc + Number(v || 0), 0);
-        allTimeSum += daySum;
-
-        const li = document.createElement('li');
-        li.className =
-          'flex items-center justify-between bg-emeraldDark/65 px-3 py-1.5 rounded-xl border border-emerald-500/10';
-        li.innerHTML = `
-          <span class="text-emerald-100/90">${formatBengaliDate(dateKey)}</span>
-          <span class="font-bold text-goldAccent tabular-nums">${toBnNum(daySum)} বার</span>
-        `;
-        historyList.appendChild(li);
-      });
-
-      document.getElementById('allTimeTotalText').textContent = `সর্বমোট: ${toBnNum(allTimeSum)}`;
     }
+
+    // Editable target input listener
+    document.getElementById('currentTargetInput').addEventListener('change', (e) => {
+      const val = Math.max(1, Number(e.target.value) || 33);
+      e.target.value = val;
+      const routine = getActiveRoutine();
+      routine.steps[state.activeStepIndex].target = val;
+      saveState();
+      renderUI();
+    });
 
     // Main Circle Tap Handler
     document.getElementById('tasbihCircleBtn').addEventListener('click', () => {
@@ -682,16 +646,6 @@
       }
     });
 
-    // Quick Target Change
-    document.querySelectorAll('.target-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const routine = getActiveRoutine();
-        routine.steps[state.activeStepIndex].target = Number(btn.dataset.target);
-        saveState();
-        renderUI();
-      });
-    });
-
     // Toggle Sound
     document.getElementById('soundToggleBtn').addEventListener('click', () => {
       state.soundEnabled = !state.soundEnabled;
@@ -709,7 +663,101 @@
       renderUI();
     });
 
-    // Modal Builder with Arabic, Bangla, Meaning & Target
+    // History Modal Logic
+    const historyModal = document.getElementById('historyModal');
+    const historyDatePicker = document.getElementById('historyDatePicker');
+
+    function renderHistoryForDate(dateKey) {
+      const routine = getActiveRoutine();
+      document.getElementById('historyRoutineSubtitle').textContent = routine.title;
+
+      const selectedDate = dateKey || getTodayKey();
+      historyDatePicker.value = selectedDate;
+
+      const counts = getCountsForDate(routine, selectedDate, false);
+      let totalRead = 0;
+      let totalTarget = 0;
+      let totalRemaining = 0;
+
+      const breakdownEl = document.getElementById('historyZikrBreakdown');
+      breakdownEl.innerHTML = '';
+
+      routine.steps.forEach((s, idx) => {
+        const read = Number(counts[idx] || 0);
+        const target = Number(s.target) || 33;
+        const remaining = Math.max(0, target - read);
+        const isDone = read >= target;
+
+        totalRead += read;
+        totalTarget += target;
+        totalRemaining += remaining;
+
+        const li = document.createElement('li');
+        li.className = `p-3 rounded-xl border text-xs ${
+          isDone
+            ? 'bg-emeraldSoft/70 border-emerald-400/35'
+            : read > 0
+            ? 'bg-emeraldDark/85 border-goldAccent/35'
+            : 'bg-emeraldDark/60 border-emerald-500/15'
+        }`;
+        li.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-bold text-emerald-50">${toBnNum(idx + 1)}. ${s.bangla}</div>
+              ${s.arabic ? `<div class="arabic-text text-sm text-goldAccent/90 text-right">${s.arabic}</div>` : ''}
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
+              isDone
+                ? 'bg-emerald-400/20 text-emerald-300'
+                : read > 0
+                ? 'bg-goldAccent/20 text-goldAccent'
+                : 'bg-rose-500/15 text-rose-200'
+            }">
+              ${isDone ? 'সম্পন্ন ✓' : read > 0 ? `${toBnNum(remaining)} বাকি` : 'পড়া হয়নি'}
+            </span>
+          </div>
+          <div class="mt-1.5 pt-1.5 border-t border-emerald-500/10 flex items-center justify-between text-[11px] text-emerald-200/85 tabular-nums">
+            <span>পড়া হয়েছে: <strong class="text-white">${toBnNum(read)}</strong> / ${toBnNum(target)}</span>
+            <span>বাকি: <strong class="${remaining === 0 ? 'text-emerald-300' : 'text-goldAccent'}">${toBnNum(remaining)}</strong></span>
+          </div>
+        `;
+        breakdownEl.appendChild(li);
+      });
+
+      document.getElementById('historyDateSummary').innerHTML = `
+        <div>
+          <span class="text-emerald-200/75">তারিখ:</span>
+          <strong class="text-goldAccent ml-1">${formatBengaliDate(selectedDate)} (${selectedDate})</strong>
+        </div>
+        <div class="text-right tabular-nums">
+          <span class="text-emerald-100">মোট পড়া: <strong>${toBnNum(totalRead)}</strong></span>
+          <span class="text-[11px] text-emerald-200/75 block">মোট বাকি: ${toBnNum(totalRemaining)} / ${toBnNum(totalTarget)}</span>
+        </div>
+      `;
+    }
+
+    function openHistoryModal() {
+      renderHistoryForDate(getTodayKey());
+      historyModal.classList.remove('hidden');
+      historyModal.classList.add('flex');
+    }
+
+    function closeHistoryModal() {
+      historyModal.classList.add('hidden');
+      historyModal.classList.remove('flex');
+    }
+
+    document.getElementById('openHistoryModalBtn').addEventListener('click', openHistoryModal);
+    document.getElementById('closeHistoryModalBtn').addEventListener('click', closeHistoryModal);
+    document.getElementById('doneHistoryModalBtn').addEventListener('click', closeHistoryModal);
+    historyDatePicker.addEventListener('change', (e) => {
+      if (e.target.value) renderHistoryForDate(e.target.value);
+    });
+    document.getElementById('jumpTodayBtn').addEventListener('click', () => {
+      renderHistoryForDate(getTodayKey());
+    });
+
+    // Add Routine Modal Logic
     const addModal = document.getElementById('addModal');
     const stepInputsContainer = document.getElementById('stepInputsContainer');
 
@@ -739,8 +787,9 @@
             min="1"
             max="100000"
             required
-            class="step-target w-20 bg-emeraldCard border border-emerald-500/25 rounded-lg px-2 py-1.5 text-xs text-goldAccent font-bold text-center focus:outline-none focus:border-goldAccent"
+            class="step-target w-24 bg-emeraldCard border border-emerald-500/25 rounded-lg px-2 py-1.5 text-xs text-goldAccent font-bold text-center focus:outline-none focus:border-goldAccent"
             title="কতবার পড়বেন"
+            placeholder="কতবার"
             value="${defaultTarget}"
           />
         </div>
