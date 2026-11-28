@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#05231b" />
-  <title>তাসবিহ কাউন্টার — ব্যক্তিগত জিকির অ্যাপ</title>
+  <title>তাসবিহ কাউন্টার — রুটিন ও জিকির অ্যাপ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -45,154 +45,172 @@
       line-height: 1.5;
       direction: rtl;
     }
+    input, select {
+      user-select: text;
+    }
   </style>
 </head>
 <body class="font-bengali flex flex-col items-center px-4 py-4">
-  <div class="w-full max-w-md flex flex-col gap-4 pb-8">
+  <div class="w-full max-w-md flex flex-col gap-3.5 pb-10">
 
-    <!-- Top Bar: Zikr Selector & Add Button -->
+    <!-- Top Bar: Routine / Zikr Selector & Sound / Add Controls -->
     <header class="flex items-center justify-between gap-2">
       <div class="relative flex-1">
         <select
-          id="zikrSelect"
-          aria-label="জিকির নির্বাচন করুন"
-          class="w-full appearance-none bg-emeraldCard/90 border border-emerald-500/30 text-emerald-50 rounded-xl px-3.5 py-2.5 pr-9 text-sm font-semibold focus:outline-none focus:border-goldAccent"
+          id="routineSelect"
+          aria-label="তাসবিহ বা রুটিন নির্বাচন করুন"
+          class="w-full appearance-none bg-emeraldCard/95 border border-emerald-500/35 text-emerald-50 rounded-xl px-3.5 py-2.5 pr-9 text-sm font-semibold focus:outline-none focus:border-goldAccent"
         ></select>
         <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-goldAccent text-xs">▼</span>
       </div>
+
+      <button
+        id="soundToggleBtn"
+        type="button"
+        title="টিউন অন/অফ"
+        class="bg-emeraldCard hover:bg-emeraldSoft border border-emerald-500/30 text-goldAccent rounded-xl px-3 py-2.5 text-sm font-semibold transition active:scale-95 shrink-0"
+      >
+        🔔
+      </button>
+
       <button
         id="openAddModalBtn"
         type="button"
-        class="bg-emeraldCard hover:bg-emeraldSoft border border-goldAccent/40 text-goldAccent rounded-xl px-3.5 py-2.5 text-sm font-semibold transition active:scale-95 shrink-0"
+        class="bg-emeraldCard hover:bg-emeraldSoft border border-goldAccent/45 text-goldAccent rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold transition active:scale-95 shrink-0"
       >
-        + নতুন জিকির
+        + নতুন সেভ
       </button>
     </header>
 
-    <!-- Active Zikr Display (Large Arabic, Smaller Bangla) -->
-    <section class="bg-emeraldCard/70 border border-emerald-500/20 rounded-2xl px-4 py-3.5 text-center shadow-lg">
-      <div id="arabicDisplay" class="arabic-text text-3xl sm:text-4xl font-bold text-goldAccent mb-1">
+    <!-- Active Zikr Card -->
+    <section class="bg-emeraldCard/75 border border-emerald-500/20 rounded-2xl px-4 py-3 text-center shadow-lg">
+      <div class="flex items-center justify-between text-[11px] text-emerald-200/75 mb-1">
+        <span id="routineBadge" class="bg-emeraldDark/80 border border-emerald-500/20 px-2.5 py-0.5 rounded-full text-goldAccent font-medium">
+          সকালের তাসবিহ
+        </span>
+        <span id="stepIndicatorText">ধাপ ১ / ৩</span>
+      </div>
+
+      <div id="arabicDisplay" class="arabic-text text-3xl sm:text-4xl font-bold text-goldAccent my-1">
         سُبْحَانَ اللَّهِ
       </div>
       <div id="banglaDisplay" class="text-sm sm:text-base font-medium text-emerald-100/90">
         সুবহানাল্লাহ
       </div>
 
-      <!-- Target Selector (33 / 100 / 1000) -->
-      <div class="mt-3 pt-2.5 border-t border-emerald-500/15 flex items-center justify-center gap-2">
-        <span class="text-xs text-emerald-200/75 mr-1">টার্গেট:</span>
-        <button data-target="33" class="target-btn px-3 py-1 rounded-lg text-xs font-bold border transition">৩৩</button>
-        <button data-target="100" class="target-btn px-3 py-1 rounded-lg text-xs font-bold border transition">১০০</button>
-        <button data-target="1000" class="target-btn px-3 py-1 rounded-lg text-xs font-bold border transition">১০০০</button>
+      <!-- Quick Target Selector (for single zikr or overriding current step) -->
+      <div class="mt-2.5 pt-2 border-t border-emerald-500/15 flex items-center justify-center gap-2">
+        <span class="text-xs text-emerald-200/75 mr-1">বর্তমান টার্গেট:</span>
+        <button data-target="33" class="target-btn px-2.5 py-0.5 rounded-lg text-xs font-bold border transition">৩৩</button>
+        <button data-target="100" class="target-btn px-2.5 py-0.5 rounded-lg text-xs font-bold border transition">১০০</button>
+        <button data-target="1000" class="target-btn px-2.5 py-0.5 rounded-lg text-xs font-bold border transition">১০০০</button>
       </div>
     </section>
 
     <!-- Large Interactive Tasbih Circle -->
-    <section class="flex flex-col items-center justify-center my-1">
+    <section class="flex flex-col items-center justify-center my-0.5">
       <button
         id="tasbihCircleBtn"
         type="button"
         aria-label="তাসবিহ গণনা করতে টাচ করুন"
-        class="relative w-72 h-72 sm:w-80 sm:h-80 rounded-full bg-emeraldCard/80 border-2 border-emerald-400/30 shadow-[0_0_40px_rgba(16,185,129,0.14)] flex items-center justify-center focus:outline-none active:scale-[0.985] transition-transform duration-100"
+        class="relative w-72 h-72 sm:w-80 sm:h-80 rounded-full bg-emeraldCard/85 border-2 border-emerald-400/30 shadow-[0_0_40px_rgba(16,185,129,0.15)] flex items-center justify-center focus:outline-none active:scale-[0.985] transition-transform duration-100"
       >
         <svg id="dotsSvg" viewBox="0 0 320 320" class="w-full h-full pointer-events-none"></svg>
 
         <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-6 text-center">
-          <span class="text-[11px] uppercase tracking-wider text-emerald-200/70 mb-0.5">সার্কেল গণনা</span>
+          <span class="text-[11px] tracking-wider text-emerald-200/70 mb-0.5">সার্কেল গণনা</span>
           <span id="cycleCountDisplay" class="text-5xl sm:text-6xl font-bold text-white tabular-nums leading-none">
-            0
+            ০
           </span>
-          <span id="cycleSubInfo" class="text-xs text-goldAccent/90 mt-2 font-medium">
-            টার্গেট: ৩৩
+          <span id="cycleSubInfo" class="text-xs text-goldAccent/95 mt-2 font-medium">
+            ০ / ৩৩
           </span>
         </div>
       </button>
 
       <!-- Action Controls -->
-      <div class="flex items-center gap-3 mt-4">
+      <div class="flex items-center gap-2.5 mt-3.5">
         <button
           id="undoBtn"
           type="button"
-          class="bg-emeraldCard/80 hover:bg-emeraldSoft border border-emerald-500/25 text-emerald-100 px-4 py-2 rounded-xl text-xs font-semibold active:scale-95 transition"
+          class="bg-emeraldCard/85 hover:bg-emeraldSoft border border-emerald-500/25 text-emerald-100 px-3.5 py-2 rounded-xl text-xs font-semibold active:scale-95 transition"
         >
           ↺ ১ কমান
         </button>
         <button
           id="resetTodayBtn"
           type="button"
-          class="bg-emeraldCard/80 hover:bg-emeraldSoft border border-rose-500/30 text-rose-200 px-4 py-2 rounded-xl text-xs font-semibold active:scale-95 transition"
+          class="bg-emeraldCard/85 hover:bg-emeraldSoft border border-rose-500/30 text-rose-200 px-3.5 py-2 rounded-xl text-xs font-semibold active:scale-95 transition"
         >
           আজকের গণনা রিসেট
         </button>
       </div>
     </section>
 
-    <!-- Daily & Cumulative Progress Section -->
-    <section class="bg-emeraldCard/75 border border-emerald-500/20 rounded-2xl p-4 shadow-lg">
-      <div class="flex items-center justify-between mb-3">
+    <!-- Routine Steps Live Breakdown (Which Zikr read how many times today) -->
+    <section class="bg-emeraldCard/80 border border-emerald-500/25 rounded-2xl p-4 shadow-lg">
+      <div class="flex items-center justify-between mb-2.5">
         <div>
-          <h2 class="text-sm font-bold text-emerald-50">আজকের মোট গণনা</h2>
+          <h2 class="text-sm font-bold text-emerald-50">কোনটি কতবার পড়া হয়েছে (আজ)</h2>
+          <p id="cumulativeHint" class="text-[11px] text-emerald-200/70">জিকির পূর্ণ হলে টিউন বেজে পরেরটি আসবে</p>
         </div>
         <div class="text-right">
-          <div id="todayTotalDisplay" class="text-2xl font-bold text-goldAccent tabular-nums">0</div>
-          <div id="targetProgressText" class="text-[11px] text-emerald-200/80 tabular-nums">০ / ৩৩</div>
+          <span class="text-[11px] text-emerald-200/70 block">মোট গণনা</span>
+          <span id="routineTodayTotalDisplay" class="text-xl font-bold text-goldAccent tabular-nums">০</span>
         </div>
       </div>
 
-      <!-- Progress Bar -->
-      <div class="w-full h-2.5 bg-emeraldDark rounded-full overflow-hidden mb-4 border border-emerald-500/20">
-        <div id="progressBarFill" class="h-full bg-gradient-to-r from-emerald-400 to-goldAccent transition-all duration-200" style="width: 0%"></div>
-      </div>
+      <!-- Steps List -->
+      <ul id="routineStepsList" class="space-y-2 mb-3"></ul>
 
-      <!-- History by Date -->
+      <!-- Date-wise History for Selected Routine -->
       <div class="border-t border-emerald-500/15 pt-3">
         <div class="flex items-center justify-between mb-2">
           <h3 class="text-xs font-bold text-emerald-200">তারিখ অনুযায়ী হিসাব</h3>
-          <span id="allTimeTotalText" class="text-xs text-emerald-300/80 tabular-nums">সর্বমোট: ০</span>
+          <span id="allTimeTotalText" class="text-xs text-emerald-300/85 tabular-nums">সর্বমোট: ০</span>
         </div>
-        <ul id="historyList" class="space-y-1.5 max-h-40 overflow-y-auto pr-1 text-xs"></ul>
+        <ul id="historyList" class="space-y-1.5 max-h-36 overflow-y-auto pr-1 text-xs"></ul>
       </div>
     </section>
   </div>
 
-  <!-- Add Zikr Modal -->
-  <div id="addModal" class="fixed inset-0 bg-black/75 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
-    <div class="w-full max-w-sm bg-emeraldCard border border-emerald-500/30 rounded-2xl p-5 shadow-2xl">
-      <h3 class="text-base font-bold text-goldAccent mb-3">নতুন জিকির যুক্ত করুন</h3>
-      <form id="addZikrForm" class="space-y-3">
+  <!-- Add New Routine / Zikr Modal -->
+  <div id="addModal" class="fixed inset-0 bg-black/80 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="w-full max-w-md bg-emeraldCard border border-emerald-500/35 rounded-2xl p-5 shadow-2xl max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-goldAccent">নতুন তাসবিহ / রুটিন সেভ করুন</h3>
+        <button id="closeAddModalBtn" type="button" class="text-emerald-200 hover:text-white text-lg px-1">✕</button>
+      </div>
+
+      <form id="addRoutineForm" class="space-y-3.5">
         <div>
-          <label class="block text-xs text-emerald-200 mb-1">আরবি জিকির (ঐচ্ছিক)</label>
+          <label class="block text-xs text-emerald-200 mb-1">তাসবিহ বা রুটিনের নাম *</label>
           <input
-            id="newArabicInput"
-            type="text"
-            placeholder="যেমন: لَا إِلٰهَ إِلَّا اللَّهُ"
-            class="arabic-text w-full bg-emeraldDark border border-emerald-500/30 rounded-xl px-3 py-2 text-lg text-goldAccent focus:outline-none focus:border-goldAccent"
-          />
-        </div>
-        <div>
-          <label class="block text-xs text-emerald-200 mb-1">বাংলা নাম / অর্থ *</label>
-          <input
-            id="newBanglaInput"
+            id="routineTitleInput"
             type="text"
             required
-            placeholder="যেমন: লা ইলাহা ইল্লাল্লাহ"
+            placeholder="যেমন: সকালের তাসবিহ, বিকালের আমল, দরুদ শরীফ"
             class="w-full bg-emeraldDark border border-emerald-500/30 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-goldAccent"
           />
         </div>
-        <div>
-          <label class="block text-xs text-emerald-200 mb-1">টার্গেট</label>
-          <select
-            id="newTargetInput"
-            class="w-full bg-emeraldDark border border-emerald-500/30 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-goldAccent"
-          >
-            <option value="33">৩৩ বার</option>
-            <option value="100">১০০ বার</option>
-            <option value="1000">১০০০ বার</option>
-          </select>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-emerald-200">ভেতরের জিকিরসমূহ:</span>
+            <button
+              id="addStepRowBtn"
+              type="button"
+              class="text-xs bg-emeraldSoft hover:bg-emerald-700 text-goldAccent border border-goldAccent/30 px-2.5 py-1 rounded-lg font-semibold"
+            >
+              + আরও জিকির যোগ করুন
+            </button>
+          </div>
+          <div id="stepInputsContainer" class="space-y-2.5"></div>
         </div>
-        <div class="flex justify-end gap-2 pt-2">
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-emerald-500/15">
           <button
-            id="closeAddModalBtn"
+            id="cancelModalBtn"
             type="button"
             class="px-4 py-2 rounded-xl text-xs font-semibold bg-emeraldDark text-emerald-200 border border-emerald-500/20"
           >
@@ -210,35 +228,34 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'personal_tasbih_v2_data';
+    const STORAGE_KEY = 'personal_tasbih_routines_v3';
 
-    const DEFAULT_ZIKRS = [
+    const DEFAULT_ROUTINES = [
       {
-        id: 'subhanallah',
-        arabic: 'سُبْحَانَ اللَّهِ',
-        bangla: 'সুবহানাল্লাহ',
-        target: 33,
+        id: 'morning_tasbih',
+        title: 'সকালের তাসবিহ (৩৩×৩)',
+        steps: [
+          { arabic: 'سُبْحَانَ اللَّهِ', bangla: 'সুবহানাল্লাহ', target: 33 },
+          { arabic: 'الْحَمْدُ لِلَّهِ', bangla: 'আলহামদুলিল্লাহ', target: 33 },
+          { arabic: 'اللَّهُ أَكْبَرُ', bangla: 'আল্লাহু আকবার', target: 33 },
+        ],
+        logs: {}, // { 'YYYY-MM-DD': [countStep0, countStep1, countStep2] }
+      },
+      {
+        id: 'evening_tasbih',
+        title: 'বিকালের তাসবিহ',
+        steps: [
+          { arabic: 'أَسْتَغْفِرُ اللَّهَ', bangla: 'আস্তাগফিরুল্লাহ', target: 100 },
+          { arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', bangla: 'সুবহানাল্লাহি ওয়া বিহামদিহি', target: 100 },
+        ],
         logs: {},
       },
       {
-        id: 'alhamdulillah',
-        arabic: 'الْحَمْدُ لِلَّهِ',
-        bangla: 'আলহামদুলিল্লাহ',
-        target: 33,
-        logs: {},
-      },
-      {
-        id: 'allahuakbar',
-        arabic: 'اللَّهُ أَكْبَرُ',
-        bangla: 'আল্লাহু আকবার',
-        target: 33,
-        logs: {},
-      },
-      {
-        id: 'astaghfirullah',
-        arabic: 'أَسْتَغْفِرُ اللَّهَ',
-        bangla: 'আস্তাগফিরুল্লাহ',
-        target: 100,
+        id: 'durood_sharif',
+        title: 'দরুদ শরীফ',
+        steps: [
+          { arabic: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ', bangla: 'আল্লাহুম্মা সাল্লি আলা মুহাম্মাদ', target: 100 },
+        ],
         logs: {},
       },
     ];
@@ -251,10 +268,12 @@
       return `${y}-${m}-${d}`;
     }
 
-    function formatBengaliDate(dateKey) {
-      const todayKey = getTodayKey();
-      if (dateKey === todayKey) return 'আজ';
+    function toBnNum(num) {
+      return Number(num).toLocaleString('bn-BD');
+    }
 
+    function formatBengaliDate(dateKey) {
+      if (dateKey === getTodayKey()) return 'আজ';
       const [y, m, d] = dateKey.split('-').map(Number);
       const dateObj = new Date(y, m - 1, d);
       const yesterday = new Date();
@@ -275,27 +294,79 @@
       });
     }
 
-    function toBnNum(num) {
-      return Number(num).toLocaleString('bn-BD');
+    // Pleasant Web Audio Chime when a zikr step or routine finishes
+    let audioCtx = null;
+    function playCompletionTone(isFullRoutineComplete = false) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const notes = isFullRoutineComplete ? [523.25, 659.25, 783.99, 1046.5] : [587.33, 880];
+
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+
+          gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.11 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.35);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.11);
+          osc.stop(now + idx * 0.11 + 0.38);
+        });
+      } catch (e) {
+        // Ignore audio errors on restricted devices
+      }
     }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) {
-          return { activeId: DEFAULT_ZIKRS[0].id, zikrs: DEFAULT_ZIKRS };
+          return {
+            activeRoutineId: DEFAULT_ROUTINES[0].id,
+            activeStepIndex: 0,
+            soundEnabled: true,
+            routines: DEFAULT_ROUTINES,
+          };
         }
         const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed.zikrs) || parsed.zikrs.length === 0) {
-          return { activeId: DEFAULT_ZIKRS[0].id, zikrs: DEFAULT_ZIKRS };
+        if (!Array.isArray(parsed.routines) || parsed.routines.length === 0) {
+          return {
+            activeRoutineId: DEFAULT_ROUTINES[0].id,
+            activeStepIndex: 0,
+            soundEnabled: true,
+            routines: DEFAULT_ROUTINES,
+          };
         }
-        const exists = parsed.zikrs.some((z) => z.id === parsed.activeId);
+        const activeRoutine =
+          parsed.routines.find((r) => r.id === parsed.activeRoutineId) || parsed.routines[0];
+        const safeStep =
+          parsed.activeStepIndex >= 0 && parsed.activeStepIndex < activeRoutine.steps.length
+            ? parsed.activeStepIndex
+            : 0;
         return {
-          activeId: exists ? parsed.activeId : parsed.zikrs[0].id,
-          zikrs: parsed.zikrs,
+          activeRoutineId: activeRoutine.id,
+          activeStepIndex: safeStep,
+          soundEnabled: parsed.soundEnabled !== false,
+          routines: parsed.routines,
         };
       } catch {
-        return { activeId: DEFAULT_ZIKRS[0].id, zikrs: DEFAULT_ZIKRS };
+        return {
+          activeRoutineId: DEFAULT_ROUTINES[0].id,
+          activeStepIndex: 0,
+          soundEnabled: true,
+          routines: DEFAULT_ROUTINES,
+        };
       }
     }
 
@@ -305,37 +376,46 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function getActiveZikr() {
-      return state.zikrs.find((z) => z.id === state.activeId) || state.zikrs[0];
+    function getActiveRoutine() {
+      return state.routines.find((r) => r.id === state.activeRoutineId) || state.routines[0];
     }
 
-    function getTodayCount(zikr) {
+    function getTodayStepCounts(routine) {
       const today = getTodayKey();
-      return Number(zikr.logs?.[today] || 0);
+      if (!routine.logs) routine.logs = {};
+      if (!Array.isArray(routine.logs[today])) {
+        routine.logs[today] = routine.steps.map(() => 0);
+      }
+      while (routine.logs[today].length < routine.steps.length) {
+        routine.logs[today].push(0);
+      }
+      return routine.logs[today];
     }
 
-    function setTodayCount(zikr, value) {
-      const today = getTodayKey();
-      if (!zikr.logs) zikr.logs = {};
-      zikr.logs[today] = Math.max(0, value);
+    // Determine which step should be active for today when switching routines
+    function syncActiveStepForToday(routine) {
+      const counts = getTodayStepCounts(routine);
+      const firstIncomplete = routine.steps.findIndex(
+        (step, idx) => (counts[idx] || 0) < Number(step.target)
+      );
+      state.activeStepIndex = firstIncomplete !== -1 ? firstIncomplete : 0;
     }
 
     // Circle math:
-    // - Target 33 => 33 dots
-    // - Target > 100 (e.g. 1000) or 100 => max 100 dots in the circle
-    // - When a cycle completes (e.g., 33 or 100), circle resets to 0 and next tap starts at 1
-    // - For 1000 target, todayTotal keeps counting 100, 101, 102... up to 1000 (or beyond)
-    function getCircleMetrics(zikr, todayCount) {
-      const target = Number(zikr.target) || 33;
-      const dotCapacity = target === 33 ? 33 : 100;
-      const cycleUnit = target === 33 ? 33 : 100;
+    // - 33 => 33 dots; 100 or >100 (e.g. 1000) => max 100 dots
+    // - Completes cycle => circle shows 0 and next tap starts from 1
+    // - For 1000 target, step count keeps counting 100, 101, 102... up to 1000
+    function getCircleMetrics(target, currentCount) {
+      const safeTarget = Number(target) || 33;
+      const dotCapacity = safeTarget === 33 ? 33 : Math.min(100, safeTarget);
+      const cycleUnit = safeTarget === 33 ? 33 : Math.min(100, safeTarget);
 
-      const remainder = todayCount % cycleUnit;
-      const isExactCycleEnd = todayCount > 0 && remainder === 0;
+      const remainder = currentCount % cycleUnit;
+      const isExactCycleEnd = currentCount > 0 && remainder === 0;
       const circleCount = isExactCycleEnd ? 0 : remainder;
       const litDots = isExactCycleEnd ? 0 : circleCount;
 
-      return { target, dotCapacity, cycleUnit, circleCount, litDots };
+      return { dotCapacity, cycleUnit, circleCount, litDots };
     }
 
     function renderDots(dotCapacity, litDots) {
@@ -345,7 +425,7 @@
       const cx = 160;
       const cy = 160;
       const radius = 136;
-      const dotRadius = dotCapacity === 33 ? 5.2 : 3.2;
+      const dotRadius = dotCapacity <= 40 ? 5.2 : 3.2;
 
       for (let i = 0; i < dotCapacity; i++) {
         const angle = (i / dotCapacity) * Math.PI * 2 - Math.PI / 2;
@@ -368,181 +448,334 @@
     }
 
     function renderUI() {
-      const zikr = getActiveZikr();
-      const todayCount = getTodayCount(zikr);
-      const { target, dotCapacity, circleCount, litDots } = getCircleMetrics(zikr, todayCount);
+      const routine = getActiveRoutine();
+      const counts = getTodayStepCounts(routine);
+      if (state.activeStepIndex >= routine.steps.length) {
+        state.activeStepIndex = 0;
+      }
+      const step = routine.steps[state.activeStepIndex];
+      const stepCount = counts[state.activeStepIndex] || 0;
+      const target = Number(step.target) || 33;
 
-      // Dropdown
-      const selectEl = document.getElementById('zikrSelect');
+      // Sound icon
+      const soundBtn = document.getElementById('soundToggleBtn');
+      soundBtn.textContent = state.soundEnabled ? '🔔' : '🔕';
+
+      // Routine Dropdown
+      const selectEl = document.getElementById('routineSelect');
       selectEl.innerHTML = '';
-      state.zikrs.forEach((item) => {
+      state.routines.forEach((item) => {
         const opt = document.createElement('option');
         opt.value = item.id;
-        opt.textContent = `${item.bangla} (${toBnNum(item.target)})`;
-        if (item.id === zikr.id) opt.selected = true;
+        opt.textContent = item.title;
+        if (item.id === routine.id) opt.selected = true;
         selectEl.appendChild(opt);
       });
 
-      // Arabic & Bangla texts
-      document.getElementById('arabicDisplay').textContent = zikr.arabic || 'ذِكْرٌ';
-      document.getElementById('banglaDisplay').textContent = zikr.bangla;
+      // Active step header
+      document.getElementById('routineBadge').textContent = routine.title;
+      document.getElementById('stepIndicatorText').textContent = `ধাপ ${toBnNum(
+        state.activeStepIndex + 1
+      )} / ${toBnNum(routine.steps.length)}`;
+      document.getElementById('arabicDisplay').textContent = step.arabic || 'ذِكْرٌ';
+      document.getElementById('banglaDisplay').textContent = step.bangla;
 
-      // Target buttons
+      // Quick Target Buttons
       document.querySelectorAll('.target-btn').forEach((btn) => {
         const val = Number(btn.dataset.target);
         const active = val === target;
         btn.className = active
-          ? 'target-btn px-3 py-1 rounded-lg text-xs font-bold border bg-goldAccent text-emeraldDark border-goldAccent transition'
-          : 'target-btn px-3 py-1 rounded-lg text-xs font-bold border bg-emeraldDark/80 text-emerald-200 border-emerald-500/25 hover:border-goldAccent/50 transition';
+          ? 'target-btn px-2.5 py-0.5 rounded-lg text-xs font-bold border bg-goldAccent text-emeraldDark border-goldAccent transition'
+          : 'target-btn px-2.5 py-0.5 rounded-lg text-xs font-bold border bg-emeraldDark/80 text-emerald-200 border-emerald-500/25 hover:border-goldAccent/50 transition';
       });
 
-      // Circle & dots
+      // Circle & Dots
+      const { dotCapacity, circleCount, litDots } = getCircleMetrics(target, stepCount);
       renderDots(dotCapacity, litDots);
       document.getElementById('cycleCountDisplay').textContent = toBnNum(circleCount);
-      document.getElementById('cycleSubInfo').textContent =
-        target === 1000
-          ? `টার্গেট: ১০০০ • সার্কেলে ডট: ১০০`
-          : `টার্গেট: ${toBnNum(target)} • ডট: ${toBnNum(dotCapacity)}`;
+      document.getElementById('cycleSubInfo').textContent = `${toBnNum(stepCount)} / ${toBnNum(target)}`;
 
-      // Today & progress
-      document.getElementById('todayTotalDisplay').textContent = toBnNum(todayCount);
-      document.getElementById('targetProgressText').textContent = `${toBnNum(todayCount)} / ${toBnNum(target)}`;
-      const pct = Math.min(100, (todayCount / target) * 100);
-      document.getElementById('progressBarFill').style.width = `${pct}%`;
+      // Routine Steps List (shows which zikr read how many times today)
+      const stepsListEl = document.getElementById('routineStepsList');
+      stepsListEl.innerHTML = '';
+      let todayRoutineSum = 0;
 
-      // History list
-      const logs = zikr.logs || {};
+      routine.steps.forEach((s, idx) => {
+        const c = counts[idx] || 0;
+        todayRoutineSum += c;
+        const t = Number(s.target) || 33;
+        const isDone = c >= t;
+        const isCurrent = idx === state.activeStepIndex;
+
+        const li = document.createElement('li');
+        li.className = `flex items-center justify-between px-3 py-2 rounded-xl border text-xs cursor-pointer transition ${
+          isCurrent
+            ? 'bg-emeraldSoft/90 border-goldAccent/70 shadow-sm'
+            : 'bg-emeraldDark/65 border-emerald-500/15 hover:border-emerald-400/35'
+        }`;
+        li.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${
+              isDone
+                ? 'bg-emerald-400 text-emeraldDark'
+                : isCurrent
+                ? 'bg-goldAccent text-emeraldDark'
+                : 'bg-emeraldCard text-emerald-200'
+            }">
+              ${isDone ? '✓' : toBnNum(idx + 1)}
+            </span>
+            <div class="truncate">
+              <span class="font-semibold text-emerald-50">${s.bangla}</span>
+              ${
+                s.arabic
+                  ? `<span class="arabic-text text-sm text-goldAccent/90 mr-1.5">(${s.arabic})</span>`
+                  : ''
+              }
+            </div>
+          </div>
+          <span class="font-bold tabular-nums shrink-0 ml-2 ${
+            isDone ? 'text-emerald-300' : 'text-goldAccent'
+          }">
+            ${toBnNum(c)} / ${toBnNum(t)}
+          </span>
+        `;
+        li.addEventListener('click', () => {
+          state.activeStepIndex = idx;
+          saveState();
+          renderUI();
+        });
+        stepsListEl.appendChild(li);
+      });
+
+      document.getElementById('routineTodayTotalDisplay').textContent = toBnNum(todayRoutineSum);
+
+      // Date-wise history
+      const logs = routine.logs || {};
       const sortedDates = Object.keys(logs).sort((a, b) => b.localeCompare(a));
       const historyList = document.getElementById('historyList');
       historyList.innerHTML = '';
 
       let allTimeSum = 0;
-      Object.values(logs).forEach((v) => {
-        allTimeSum += Number(v || 0);
-      });
-      document.getElementById('allTimeTotalText').textContent = `সর্বমোট: ${toBnNum(allTimeSum)}`;
+      sortedDates.forEach((dateKey) => {
+        const arr = Array.isArray(logs[dateKey]) ? logs[dateKey] : [];
+        const daySum = arr.reduce((acc, v) => acc + Number(v || 0), 0);
+        allTimeSum += daySum;
 
-      if (sortedDates.length === 0) {
-        historyList.innerHTML = `<li class="text-emerald-200/60 py-2 text-center">এখনও কোনো গণনা সেভ হয়নি</li>`;
-      } else {
-        sortedDates.forEach((dateKey) => {
-          const countVal = Number(logs[dateKey] || 0);
-          const li = document.createElement('li');
-          li.className = 'flex items-center justify-between bg-emeraldDark/65 px-3 py-2 rounded-xl border border-emerald-500/10';
-          li.innerHTML = `
-            <span class="text-emerald-100/90">${formatBengaliDate(dateKey)}</span>
-            <span class="font-bold text-goldAccent tabular-nums">${toBnNum(countVal)} বার</span>
-          `;
-          historyList.appendChild(li);
-        });
-      }
+        const li = document.createElement('li');
+        li.className =
+          'flex items-center justify-between bg-emeraldDark/65 px-3 py-1.5 rounded-xl border border-emerald-500/10';
+        li.innerHTML = `
+          <span class="text-emerald-100/90">${formatBengaliDate(dateKey)}</span>
+          <span class="font-bold text-goldAccent tabular-nums">${toBnNum(daySum)} বার</span>
+        `;
+        historyList.appendChild(li);
+      });
+
+      document.getElementById('allTimeTotalText').textContent = `সর্বমোট: ${toBnNum(allTimeSum)}`;
     }
 
-    // Tap circle to increment
+    // Main Circle Tap Handler with Dynamic Auto-Advance & Tone
     document.getElementById('tasbihCircleBtn').addEventListener('click', () => {
-      const zikr = getActiveZikr();
-      const current = getTodayCount(zikr);
-      setTodayCount(zikr, current + 1);
-      saveState();
-      renderUI();
+      const routine = getActiveRoutine();
+      const counts = getTodayStepCounts(routine);
+      const idx = state.activeStepIndex;
+      const step = routine.steps[idx];
+      const target = Number(step.target) || 33;
 
-      if (navigator.vibrate) {
-        const nextCount = current + 1;
-        const target = Number(zikr.target) || 33;
-        const unit = target === 33 ? 33 : 100;
-        if (nextCount % unit === 0 || nextCount === target) {
-          navigator.vibrate([45, 35, 45]);
+      const nextCount = (counts[idx] || 0) + 1;
+      counts[idx] = nextCount;
+
+      if (nextCount === target) {
+        // Current Zikr target completed!
+        const hasNextStep = idx + 1 < routine.steps.length;
+        if (hasNextStep) {
+          playCompletionTone(false);
+          if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+          state.activeStepIndex = idx + 1;
         } else {
-          navigator.vibrate(14);
+          // Entire routine completed!
+          playCompletionTone(true);
+          if (navigator.vibrate) navigator.vibrate([80, 50, 80, 50, 100]);
+          state.activeStepIndex = 0;
+        }
+      } else {
+        if (navigator.vibrate) {
+          if (nextCount % 100 === 0) {
+            navigator.vibrate([45, 35, 45]);
+          } else {
+            navigator.vibrate(14);
+          }
         }
       }
+
+      saveState();
+      renderUI();
     });
 
-    // Undo last tap
+    // Undo 1 count on current step
     document.getElementById('undoBtn').addEventListener('click', () => {
-      const zikr = getActiveZikr();
-      const current = getTodayCount(zikr);
-      if (current > 0) {
-        setTodayCount(zikr, current - 1);
+      const routine = getActiveRoutine();
+      const counts = getTodayStepCounts(routine);
+      const idx = state.activeStepIndex;
+      if ((counts[idx] || 0) > 0) {
+        counts[idx] -= 1;
         saveState();
         renderUI();
       }
     });
 
-    // Reset today's count
+    // Reset today's counts for active routine
     document.getElementById('resetTodayBtn').addEventListener('click', () => {
-      const zikr = getActiveZikr();
-      if (getTodayCount(zikr) === 0) return;
-      if (confirm('আজকের এই জিকিরের গণনা কি ০ করতে চান?')) {
-        setTodayCount(zikr, 0);
+      const routine = getActiveRoutine();
+      const counts = getTodayStepCounts(routine);
+      const sum = counts.reduce((a, b) => a + b, 0);
+      if (sum === 0) return;
+
+      if (confirm(`"${routine.title}"-এর আজকের সব গণনা কি ০ করতে চান?`)) {
+        const today = getTodayKey();
+        routine.logs[today] = routine.steps.map(() => 0);
+        state.activeStepIndex = 0;
         saveState();
         renderUI();
       }
     });
 
-    // Change target (33 / 100 / 1000)
+    // Quick Target Change for active step
     document.querySelectorAll('.target-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const zikr = getActiveZikr();
-        zikr.target = Number(btn.dataset.target);
+        const routine = getActiveRoutine();
+        routine.steps[state.activeStepIndex].target = Number(btn.dataset.target);
         saveState();
         renderUI();
       });
     });
 
-    // Select zikr from dropdown
-    document.getElementById('zikrSelect').addEventListener('change', (e) => {
-      state.activeId = e.target.value;
+    // Toggle Sound
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      if (state.soundEnabled) playCompletionTone(false);
       saveState();
       renderUI();
     });
 
-    // Modal controls
+    // Change Routine from Dropdown
+    document.getElementById('routineSelect').addEventListener('change', (e) => {
+      state.activeRoutineId = e.target.value;
+      const routine = getActiveRoutine();
+      syncActiveStepForToday(routine);
+      saveState();
+      renderUI();
+    });
+
+    // Modal: Dynamic Step Rows Builder
     const addModal = document.getElementById('addModal');
-    document.getElementById('openAddModalBtn').addEventListener('click', () => {
+    const stepInputsContainer = document.getElementById('stepInputsContainer');
+
+    function createStepInputRow(defaultArabic = '', defaultBangla = '', defaultTarget = 33) {
+      const row = document.createElement('div');
+      row.className = 'bg-emeraldDark/90 border border-emerald-500/25 rounded-xl p-2.5 space-y-2 relative';
+      row.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <input
+            type="text"
+            class="step-arabic arabic-text flex-1 bg-emeraldCard border border-emerald-500/25 rounded-lg px-2.5 py-1.5 text-base text-goldAccent focus:outline-none focus:border-goldAccent"
+            placeholder="আরবি (ঐচ্ছিক)"
+            value="${defaultArabic}"
+          />
+          <button type="button" class="remove-row-btn text-rose-300 hover:text-rose-200 text-xs px-1.5 py-1" title="মুছুন">✕</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <input
+            type="text"
+            required
+            class="step-bangla flex-1 bg-emeraldCard border border-emerald-500/25 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-goldAccent"
+            placeholder="বাংলা জিকিরের নাম *"
+            value="${defaultBangla}"
+          />
+          <input
+            type="number"
+            min="1"
+            max="100000"
+            required
+            class="step-target w-20 bg-emeraldCard border border-emerald-500/25 rounded-lg px-2 py-1.5 text-xs text-goldAccent font-bold text-center focus:outline-none focus:border-goldAccent"
+            value="${defaultTarget}"
+          />
+        </div>
+      `;
+      row.querySelector('.remove-row-btn').addEventListener('click', () => {
+        if (stepInputsContainer.children.length > 1) {
+          row.remove();
+        }
+      });
+      stepInputsContainer.appendChild(row);
+    }
+
+    function openAddModal() {
+      document.getElementById('routineTitleInput').value = '';
+      stepInputsContainer.innerHTML = '';
+      createStepInputRow('سُبْحَانَ اللَّهِ', 'সুবহানাল্লাহ', 33);
       addModal.classList.remove('hidden');
       addModal.classList.add('flex');
-    });
-    document.getElementById('closeAddModalBtn').addEventListener('click', () => {
+    }
+
+    function closeAddModal() {
       addModal.classList.add('hidden');
       addModal.classList.remove('flex');
+    }
+
+    document.getElementById('openAddModalBtn').addEventListener('click', openAddModal);
+    document.getElementById('closeAddModalBtn').addEventListener('click', closeAddModal);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeAddModal);
+    document.getElementById('addStepRowBtn').addEventListener('click', () => {
+      createStepInputRow('', '', 33);
     });
 
-    document.getElementById('addZikrForm').addEventListener('submit', (e) => {
+    document.getElementById('addRoutineForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const arabic = document.getElementById('newArabicInput').value.trim();
-      const bangla = document.getElementById('newBanglaInput').value.trim();
-      const target = Number(document.getElementById('newTargetInput').value) || 33;
-      if (!bangla) return;
+      const title = document.getElementById('routineTitleInput').value.trim();
+      if (!title) return;
 
-      const id = `zikr_${Date.now()}`;
-      state.zikrs.push({
-        id,
-        arabic,
-        bangla,
-        target,
+      const rows = Array.from(stepInputsContainer.children);
+      const steps = [];
+      rows.forEach((row) => {
+        const arabic = row.querySelector('.step-arabic').value.trim();
+        const bangla = row.querySelector('.step-bangla').value.trim();
+        const target = Math.max(1, Number(row.querySelector('.step-target').value) || 33);
+        if (bangla) {
+          steps.push({ arabic, bangla, target });
+        }
+      });
+
+      if (steps.length === 0) return;
+
+      const newId = `routine_${Date.now()}`;
+      state.routines.push({
+        id: newId,
+        title,
+        steps,
         logs: {},
       });
-      state.activeId = id;
+      state.activeRoutineId = newId;
+      state.activeStepIndex = 0;
       saveState();
-
-      document.getElementById('addZikrForm').reset();
-      addModal.classList.add('hidden');
-      addModal.classList.remove('flex');
+      closeAddModal();
       renderUI();
     });
 
-    // Auto-refresh when date changes while app stays open
+    // Auto-reset at midnight while open
     let lastKnownDate = getTodayKey();
     setInterval(() => {
       const currentDate = getTodayKey();
       if (currentDate !== lastKnownDate) {
         lastKnownDate = currentDate;
+        state.activeStepIndex = 0;
         renderUI();
       }
     }, 30000);
 
+    // Initialize
+    syncActiveStepForToday(getActiveRoutine());
     renderUI();
   </script>
 </body>
-    </html>
+  </html>
