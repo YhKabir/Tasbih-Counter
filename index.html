@@ -19,8 +19,8 @@
       theme: {
         extend: {
           fontFamily: {
-            bengali: ['"Hind Siliguri"', 'sans-serif'],
-            arabic: ['"Amiri"', 'serif'],
+            bengali: ['"Hind Siliguri"', '"Noto Sans Bengali"', 'sans-serif'],
+            arabic: ['"Amiri"', '"Noto Naskh Arabic"', 'serif'],
           },
           colors: {
             emeraldDark: '#05231b',
@@ -37,17 +37,24 @@
     * {
       -webkit-tap-highlight-color: transparent;
       user-select: none;
+      box-sizing: border-box;
     }
     body {
       background: radial-gradient(circle at top, #0c3d30 0%, #05231b 65%, #031712 100%);
       color: #ecfdf5;
       min-height: 100dvh;
       overflow-x: hidden;
+      font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
     }
     .arabic-text {
-      font-family: 'Amiri', serif;
+      font-family: "Amiri", "Noto Naskh Arabic", "Geeza Pro", serif;
       line-height: 1.55;
       direction: rtl;
+    }
+    .arabic-input {
+      font-family: "Amiri", "Noto Naskh Arabic", "Geeza Pro", serif;
+      direction: rtl;
+      text-align: right;
     }
     input, select {
       user-select: text;
@@ -55,9 +62,18 @@
   </style>
 </head>
 <body class="font-bengali flex flex-col items-center px-4 py-3">
-  <div class="w-full max-w-md flex flex-col gap-4 pb-8">
+  <div class="w-full max-w-md flex flex-col gap-4 pb-8 min-w-0">
 
-    <!-- Top Install Banner (Appears when installable or on iOS) -->
+    <!-- Offline Indicator Banner -->
+    <div
+      id="offlineBadge"
+      class="hidden items-center justify-center gap-1.5 bg-amber-950/85 border border-amber-400/40 text-amber-200 rounded-xl px-3 py-1.5 text-xs font-medium"
+    >
+      <span>⚡</span>
+      <span>ইন্টারনেট সংযোগ নেই — অফলাইন মোডে গণনা ও সেভ সক্রিয় আছে</span>
+    </div>
+
+    <!-- Top Install Banner -->
     <div
       id="installBanner"
       class="hidden items-center justify-between gap-2 bg-emeraldSoft/95 border border-goldAccent/55 rounded-2xl px-3.5 py-2.5 shadow-lg"
@@ -90,22 +106,31 @@
       </div>
     </div>
 
-    <!-- Top Bar: Routine / Zikr Selector & Sound / Add Controls -->
-    <header class="flex items-center justify-between gap-2">
-      <div class="relative flex-1">
+    <!-- Top Bar: Tasbih/Routine Selector + Edit + Sound + Add -->
+    <header class="flex items-center justify-between gap-1.5 min-w-0">
+      <div class="relative flex-1 min-w-0">
         <select
           id="routineSelect"
-          aria-label="তাসবিহ বা রুটিন নির্বাচন করুন"
-          class="w-full appearance-none bg-emeraldCard/95 border border-emerald-500/35 text-emerald-50 rounded-xl px-3.5 py-2.5 pr-9 text-sm font-semibold focus:outline-none focus:border-goldAccent"
+          aria-label="তাসবিহ নির্বাচন করুন"
+          class="w-full min-w-0 appearance-none bg-emeraldCard/95 border border-emerald-500/35 text-emerald-50 rounded-xl px-3 py-2.5 pr-8 text-sm font-semibold focus:outline-none focus:border-goldAccent truncate"
         ></select>
-        <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-goldAccent text-xs">▼</span>
+        <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-goldAccent text-xs">▼</span>
       </div>
+
+      <button
+        id="openEditModalBtn"
+        type="button"
+        title="এডিট করুন বা ভেতরে তাসবিহ যোগ করুন"
+        class="bg-emeraldCard hover:bg-emeraldSoft border border-emerald-500/30 text-emerald-100 rounded-xl px-2.5 py-2.5 text-sm font-semibold transition active:scale-95 shrink-0"
+      >
+        ✏️
+      </button>
 
       <button
         id="soundToggleBtn"
         type="button"
         title="টিউন অন/অফ"
-        class="bg-emeraldCard hover:bg-emeraldSoft border border-emerald-500/30 text-goldAccent rounded-xl px-3 py-2.5 text-sm font-semibold transition active:scale-95 shrink-0"
+        class="bg-emeraldCard hover:bg-emeraldSoft border border-emerald-500/30 text-goldAccent rounded-xl px-2.5 py-2.5 text-sm font-semibold transition active:scale-95 shrink-0"
       >
         🔔
       </button>
@@ -120,23 +145,23 @@
     </header>
 
     <!-- Active Zikr Card: Arabic -> Bangla Pronunciation -> Bangla Meaning + Editable Target Input -->
-    <section class="bg-emeraldCard/75 border border-emerald-500/20 rounded-2xl px-4 py-3.5 text-center shadow-lg">
+    <section class="bg-emeraldCard/75 border border-emerald-500/20 rounded-2xl px-4 py-3.5 text-center shadow-lg min-w-0">
       <div class="flex items-center justify-between text-[11px] text-emerald-200/75 mb-1">
-        <span id="routineBadge" class="bg-emeraldDark/80 border border-emerald-500/20 px-2.5 py-0.5 rounded-full text-goldAccent font-medium">
-          সকালের তাসবিহ
+        <span id="routineBadge" class="bg-emeraldDark/80 border border-emerald-500/20 px-2.5 py-0.5 rounded-full text-goldAccent font-medium truncate max-w-[65%]">
+          সুবহানাল্লাহ
         </span>
-        <span id="stepIndicatorText">ধাপ ১ / ৩</span>
+        <span id="stepIndicatorText" class="shrink-0">ধাপ ১ / ১</span>
       </div>
 
-      <div id="arabicDisplay" class="arabic-text text-3xl sm:text-4xl font-bold text-goldAccent mt-1">
+      <div id="arabicDisplay" class="arabic-text text-3xl sm:text-4xl font-bold text-goldAccent mt-1 break-words">
         سُبْحَانَ اللَّهِ
       </div>
 
-      <div id="banglaDisplay" class="text-base sm:text-lg font-semibold text-emerald-50 mt-0.5">
+      <div id="banglaDisplay" class="text-base sm:text-lg font-semibold text-emerald-50 mt-0.5 break-words">
         সুবহানাল্লাহ
       </div>
 
-      <div id="meaningDisplay" class="text-xs sm:text-sm text-emerald-200/85 mt-1 leading-snug">
+      <div id="meaningDisplay" class="text-xs sm:text-sm text-emerald-200/85 mt-1 leading-snug break-words">
         অর্থ: আল্লাহ অতি পবিত্র ও মহান
       </div>
 
@@ -201,38 +226,38 @@
     </section>
   </div>
 
-  <!-- Add New Routine / Zikr Modal -->
-  <div id="addModal" class="fixed inset-0 bg-black/80 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
-    <div class="w-full max-w-md bg-emeraldCard border border-emerald-500/35 rounded-2xl p-5 shadow-2xl max-h-[90dvh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-base font-bold text-goldAccent">নতুন তাসবিহ / রুটিন সেভ করুন</h3>
-        <button id="closeAddModalBtn" type="button" class="text-emerald-200 hover:text-white text-lg px-1">✕</button>
+  <!-- Add New Tasbih / Routine Modal -->
+  <div id="addModal" class="fixed inset-0 bg-black/80 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-4 z-50">
+    <div class="w-full max-w-md bg-emeraldCard border border-emerald-500/35 rounded-2xl p-4 sm:p-5 shadow-2xl max-h-[90dvh] overflow-y-auto min-w-0">
+      <div class="flex items-center justify-between mb-3 gap-2">
+        <h3 class="text-base font-bold text-goldAccent truncate">নতুন তাসবিহ সেভ করুন</h3>
+        <button id="closeAddModalBtn" type="button" class="text-emerald-200 hover:text-white text-lg px-1.5 shrink-0">✕</button>
       </div>
 
-      <form id="addRoutineForm" class="space-y-3.5">
-        <div>
-          <label class="block text-xs text-emerald-200 mb-1">তাসবিহ বা রুটিনের নাম *</label>
+      <form id="addRoutineForm" class="space-y-3.5 min-w-0">
+        <div class="min-w-0">
+          <label class="block text-xs text-emerald-200 mb-1">তাসবিহ বা গ্রুপের নাম *</label>
           <input
             id="routineTitleInput"
             type="text"
             required
-            placeholder="যেমন: সকালের তাসবিহ, বিকালের আমল, দরুদ শরীফ"
-            class="w-full bg-emeraldDark border border-emerald-500/30 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-goldAccent"
+            placeholder="যেমন: লা ইলাহা ইল্লাল্লাহ বা দৈনিক আমল"
+            class="w-full min-w-0 bg-emeraldDark border border-emerald-500/30 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-goldAccent"
           />
         </div>
 
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-emerald-200">ভেতরের জিকির ও কতবার পড়বেন:</span>
+        <div class="space-y-2.5 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-emerald-200">ভেতরের তাসবিহ ও সংখ্যা:</span>
             <button
               id="addStepRowBtn"
               type="button"
-              class="text-xs bg-emeraldSoft hover:bg-emerald-700 text-goldAccent border border-goldAccent/30 px-2.5 py-1 rounded-lg font-semibold"
+              class="text-xs bg-emeraldSoft hover:bg-emerald-700 text-goldAccent border border-goldAccent/30 px-2.5 py-1 rounded-lg font-semibold shrink-0"
             >
-              + আরও জিকির যোগ করুন
+              + আরও যোগ করুন
             </button>
           </div>
-          <div id="stepInputsContainer" class="space-y-2.5"></div>
+          <div id="stepInputsContainer" class="space-y-2.5 min-w-0"></div>
         </div>
 
         <div class="flex justify-end gap-2 pt-3 border-t border-emerald-500/15">
@@ -254,29 +279,90 @@
     </div>
   </div>
 
-  <!-- History Popup Modal -->
-  <div id="historyModal" class="fixed inset-0 bg-black/80 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
-    <div class="w-full max-w-md bg-emeraldCard border border-emerald-500/35 rounded-2xl p-5 shadow-2xl max-h-[90dvh] flex flex-col">
-      <div class="flex items-center justify-between pb-3 border-b border-emerald-500/15">
-        <div>
-          <h3 class="text-base font-bold text-goldAccent">তাসবিহ হিস্টরি</h3>
-          <p id="historyRoutineSubtitle" class="text-[11px] text-emerald-200/75"></p>
+  <!-- Edit Existing Tasbih / Routine Modal -->
+  <div id="editModal" class="fixed inset-0 bg-black/80 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-4 z-50">
+    <div class="w-full max-w-md bg-emeraldCard border border-emerald-500/35 rounded-2xl p-4 sm:p-5 shadow-2xl max-h-[90dvh] overflow-y-auto min-w-0">
+      <div class="flex items-center justify-between mb-3 gap-2">
+        <h3 class="text-base font-bold text-goldAccent truncate">তাসবিহ এডিট ও যোগ করুন</h3>
+        <button id="closeEditModalBtn" type="button" class="text-emerald-200 hover:text-white text-lg px-1.5 shrink-0">✕</button>
+      </div>
+
+      <form id="editRoutineForm" class="space-y-3.5 min-w-0">
+        <div class="min-w-0">
+          <label class="block text-xs text-emerald-200 mb-1">নাম *</label>
+          <input
+            id="editRoutineTitleInput"
+            type="text"
+            required
+            class="w-full min-w-0 bg-emeraldDark border border-emerald-500/30 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-goldAccent"
+          />
         </div>
-        <button id="closeHistoryModalBtn" type="button" class="text-emerald-200 hover:text-white text-lg px-1">✕</button>
+
+        <div class="space-y-2.5 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-emerald-200">এই সেটে থাকা তাসবিহসমূহ:</span>
+            <button
+              id="addEditStepRowBtn"
+              type="button"
+              class="text-xs bg-emeraldSoft hover:bg-emerald-700 text-goldAccent border border-goldAccent/30 px-2.5 py-1 rounded-lg font-semibold shrink-0"
+            >
+              + তাসবিহ যোগ করুন
+            </button>
+          </div>
+          <div id="editStepInputsContainer" class="space-y-2.5 min-w-0"></div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-emerald-500/15">
+          <button
+            id="deleteRoutineBtn"
+            type="button"
+            class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-500/30"
+          >
+            মুছে ফেলুন
+          </button>
+          <div class="flex items-center gap-2">
+            <button
+              id="cancelEditModalBtn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emeraldDark text-emerald-200 border border-emerald-500/20"
+            >
+              বাতিল
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-2 rounded-xl text-xs font-bold bg-goldAccent text-emeraldDark hover:brightness-105"
+            >
+              আপডেট করুন
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- History Popup Modal -->
+  <div id="historyModal" class="fixed inset-0 bg-black/80 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-4 z-50">
+    <div class="w-full max-w-md bg-emeraldCard border border-emerald-500/35 rounded-2xl p-4 sm:p-5 shadow-2xl max-h-[90dvh] flex flex-col min-w-0">
+      <div class="flex items-center justify-between pb-3 border-b border-emerald-500/15 gap-2">
+        <div class="min-w-0">
+          <h3 class="text-base font-bold text-goldAccent">তাসবিহ হিস্টরি</h3>
+          <p id="historyRoutineSubtitle" class="text-[11px] text-emerald-200/75 truncate"></p>
+        </div>
+        <button id="closeHistoryModalBtn" type="button" class="text-emerald-200 hover:text-white text-lg px-1.5 shrink-0">✕</button>
       </div>
 
       <div class="my-3 flex items-center justify-between gap-2 bg-emeraldDark/75 border border-emerald-500/20 rounded-xl p-2.5">
         <label for="historyDatePicker" class="text-xs font-semibold text-emerald-100 shrink-0">তারিখ সিলেক্ট করুন:</label>
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 min-w-0">
           <input
             id="historyDatePicker"
             type="date"
-            class="bg-emeraldCard border border-goldAccent/40 rounded-lg px-2.5 py-1 text-xs text-goldAccent font-semibold focus:outline-none"
+            class="bg-emeraldCard border border-goldAccent/40 rounded-lg px-2 py-1 text-xs text-goldAccent font-semibold focus:outline-none min-w-0"
           />
           <button
             id="jumpTodayBtn"
             type="button"
-            class="bg-emeraldSoft hover:bg-emerald-700 text-emerald-50 text-[11px] font-semibold px-2 py-1 rounded-lg border border-emerald-500/25"
+            class="bg-emeraldSoft hover:bg-emerald-700 text-emerald-50 text-[11px] font-semibold px-2 py-1 rounded-lg border border-emerald-500/25 shrink-0"
           >
             আজ
           </button>
@@ -286,7 +372,7 @@
       <div id="historyDateSummary" class="flex items-center justify-between bg-emeraldDark/50 rounded-xl px-3 py-2 mb-3 text-xs border border-emerald-500/15"></div>
 
       <div class="overflow-y-auto space-y-2 pr-0.5 flex-1">
-        <div class="text-xs font-bold text-emerald-200 mb-1">এই তারিখের জিকির অনুযায়ী হিসাব:</div>
+        <div class="text-xs font-bold text-emerald-200 mb-1">এই তারিখের তাসবিহ অনুযায়ী হিসাব:</div>
         <ul id="historyZikrBreakdown" class="space-y-2"></ul>
       </div>
 
@@ -303,13 +389,25 @@
   </div>
 
   <script>
-    // --- PWA Manifest & Service Worker Setup (Single-file ready) ---
-    (function setupPWA() {
+    // --- Offline Status & PWA Cache Setup ---
+    (function setupOfflineAndPWA() {
+      const offlineBadge = document.getElementById('offlineBadge');
+      function updateOnlineStatus() {
+        if (!navigator.onLine) {
+          offlineBadge.classList.remove('hidden');
+          offlineBadge.classList.add('flex');
+        } else {
+          offlineBadge.classList.add('hidden');
+          offlineBadge.classList.remove('flex');
+        }
+      }
+      window.addEventListener('online', updateOnlineStatus);
+      window.addEventListener('offline', updateOnlineStatus);
+      updateOnlineStatus();
+
       const isStandalone =
         window.matchMedia('(display-mode: standalone)').matches ||
         window.navigator.standalone === true;
-
-      if (isStandalone) return;
 
       const iconSvg = encodeURIComponent(
         `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#05231b"/><circle cx="96" cy="96" r="64" fill="none" stroke="#fbbf24" stroke-width="10"/><circle cx="96" cy="96" r="14" fill="#34d399"/></svg>`
@@ -342,17 +440,43 @@
 
       if ('serviceWorker' in navigator) {
         const swCode = `
-          const CACHE_NAME = 'tasbih-pwa-v1';
+          const CACHE_NAME = 'tasbih-offline-cache-v7';
           self.addEventListener('install', (event) => {
+            event.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => {
+                return cache.addAll([self.registration.scope]).catch(() => {});
+              })
+            );
             self.skipWaiting();
           });
           self.addEventListener('activate', (event) => {
-            event.waitUntil(self.clients.claim());
+            event.waitUntil(
+              caches.keys().then((keys) =>
+                Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+              ).then(() => self.clients.claim())
+            );
           });
           self.addEventListener('fetch', (event) => {
             if (event.request.method !== 'GET') return;
             event.respondWith(
-              fetch(event.request).catch(() => caches.match(event.request))
+              caches.match(event.request).then((cachedResponse) => {
+                const networkFetch = fetch(event.request)
+                  .then((response) => {
+                    if (response && response.status === 200) {
+                      const copy = response.clone();
+                      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+                    }
+                    return response;
+                  })
+                  .catch(() => {
+                    if (cachedResponse) return cachedResponse;
+                    if (event.request.mode === 'navigate') {
+                      return caches.match(self.registration.scope);
+                    }
+                    return new Response('', { status: 503, statusText: 'Offline' });
+                  });
+                return cachedResponse || networkFetch;
+              })
             );
           });
         `;
@@ -360,6 +484,8 @@
         const swUrl = URL.createObjectURL(swBlob);
         navigator.serviceWorker.register(swUrl).catch(() => {});
       }
+
+      if (isStandalone) return;
 
       const banner = document.getElementById('installBanner');
       const installBtn = document.getElementById('installAppBtn');
@@ -407,13 +533,13 @@
       });
     })();
 
-    // --- Tasbih App Logic ---
-    const STORAGE_KEY = 'personal_tasbih_routines_v5';
+    // --- Tasbih App State & Logic ---
+    const STORAGE_KEY = 'personal_tasbih_routines_v7';
 
     const DEFAULT_ROUTINES = [
       {
-        id: 'morning_tasbih',
-        title: 'সকালের তাসবিহ (৩৩×৩)',
+        id: 'tasbih_subhanallah',
+        title: 'সুবহানাল্লাহ',
         steps: [
           {
             arabic: 'سُبْحَانَ اللَّهِ',
@@ -421,49 +547,31 @@
             meaning: 'আল্লাহ অতি পবিত্র ও মহান',
             target: 33,
           },
+        ],
+        logs: {},
+      },
+      {
+        id: 'tasbih_alhamdulillah',
+        title: 'আলহামদুলিল্লাহ',
+        steps: [
           {
             arabic: 'الْحَمْدُ لِلَّهِ',
             bangla: 'আলহামদুলিল্লাহ',
             meaning: 'সকল প্রশংসা একমাত্র আল্লাহর জন্য',
             target: 33,
           },
+        ],
+        logs: {},
+      },
+      {
+        id: 'tasbih_allahuakbar',
+        title: 'আল্লাহু আকবার',
+        steps: [
           {
             arabic: 'اللَّهُ أَكْبَرُ',
             bangla: 'আল্লাহু আকবার',
             meaning: 'আল্লাহ সর্বশ্রেষ্ঠ',
             target: 33,
-          },
-        ],
-        logs: {},
-      },
-      {
-        id: 'evening_tasbih',
-        title: 'বিকালের তাসবিহ',
-        steps: [
-          {
-            arabic: 'أَسْتَغْفِرُ اللَّهَ',
-            bangla: 'আস্তাগফিরুল্লাহ',
-            meaning: 'আমি আল্লাহর কাছে ক্ষমা প্রার্থনা করছি',
-            target: 100,
-          },
-          {
-            arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',
-            bangla: 'সুবহানাল্লাহি ওয়া বিহামদিহি',
-            meaning: 'আল্লাহ পবিত্র এবং সকল প্রশংসা তাঁরই',
-            target: 100,
-          },
-        ],
-        logs: {},
-      },
-      {
-        id: 'durood_sharif',
-        title: 'দরুদ শরীফ',
-        steps: [
-          {
-            arabic: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ',
-            bangla: 'আল্লাহুম্মা সাল্লি আলা মুহাম্মাদিওঁ ওয়া আলা আলি মুহাম্মাদ',
-            meaning: 'হে আল্লাহ! মুহাম্মাদ (সা.) ও তাঁর পরিবারবর্গের ওপর রহমত বর্ষণ করুন',
-            target: 100,
           },
         ],
         logs: {},
@@ -787,6 +895,195 @@
       renderUI();
     });
 
+    function buildStepRowElement(container, data = {}, onDeleteCallback = null) {
+      const row = document.createElement('div');
+      row.className = 'step-row bg-emeraldDark/90 border border-emerald-500/25 rounded-xl p-2.5 space-y-2 min-w-0';
+      row.innerHTML = `
+        <div class="flex items-center gap-1.5 min-w-0">
+          <input
+            type="text"
+            class="step-arabic arabic-input flex-1 min-w-0 bg-emeraldCard border border-emerald-500/25 rounded-lg px-2.5 py-1.5 text-sm text-goldAccent focus:outline-none focus:border-goldAccent"
+            placeholder="আরবি লিখুন (ঐচ্ছিক)"
+            value="${(data.arabic || '').replace(/"/g, '&quot;')}"
+          />
+          <button type="button" class="remove-row-btn text-rose-300 hover:text-rose-200 text-xs px-1.5 py-1 shrink-0" title="মুছুন">✕</button>
+        </div>
+        <div class="flex items-center gap-1.5 min-w-0">
+          <input
+            type="text"
+            required
+            class="step-bangla flex-1 min-w-0 bg-emeraldCard border border-emerald-500/25 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-goldAccent"
+            placeholder="বাংলা উচ্চারণ *"
+            value="${(data.bangla || '').replace(/"/g, '&quot;')}"
+          />
+          <input
+            type="number"
+            min="1"
+            max="100000"
+            required
+            class="step-target w-20 shrink-0 bg-emeraldCard border border-emerald-500/25 rounded-lg px-2 py-1.5 text-xs text-goldAccent font-bold text-center focus:outline-none focus:border-goldAccent"
+            title="কতবার পড়বেন"
+            placeholder="সংখ্যা"
+            value="${Number(data.target) || 33}"
+          />
+        </div>
+        <div class="min-w-0">
+          <input
+            type="text"
+            class="step-meaning w-full min-w-0 bg-emeraldCard border border-emerald-500/25 rounded-lg px-2.5 py-1.5 text-xs text-emerald-100 focus:outline-none focus:border-goldAccent"
+            placeholder="বাংলা অর্থ (ঐচ্ছিক)"
+            value="${(data.meaning || '').replace(/"/g, '&quot;')}"
+          />
+        </div>
+      `;
+      row.querySelector('.remove-row-btn').addEventListener('click', () => {
+        if (container.children.length > 1) {
+          row.remove();
+          if (onDeleteCallback) onDeleteCallback();
+        }
+      });
+      container.appendChild(row);
+    }
+
+    function collectStepsFromContainer(container) {
+      const rows = Array.from(container.querySelectorAll('.step-row'));
+      const steps = [];
+      rows.forEach((row) => {
+        const arabic = row.querySelector('.step-arabic').value.trim();
+        const bangla = row.querySelector('.step-bangla').value.trim();
+        const meaning = row.querySelector('.step-meaning').value.trim();
+        const target = Math.max(1, Number(row.querySelector('.step-target').value) || 33);
+        if (bangla) {
+          steps.push({ arabic, bangla, meaning, target });
+        }
+      });
+      return steps;
+    }
+
+    const addModal = document.getElementById('addModal');
+    const stepInputsContainer = document.getElementById('stepInputsContainer');
+
+    function openAddModal() {
+      document.getElementById('routineTitleInput').value = '';
+      stepInputsContainer.innerHTML = '';
+      buildStepRowElement(stepInputsContainer, {
+        arabic: '',
+        bangla: '',
+        meaning: '',
+        target: 33,
+      });
+      addModal.classList.remove('hidden');
+      addModal.classList.add('flex');
+    }
+
+    function closeAddModal() {
+      addModal.classList.add('hidden');
+      addModal.classList.remove('flex');
+    }
+
+    document.getElementById('openAddModalBtn').addEventListener('click', openAddModal);
+    document.getElementById('closeAddModalBtn').addEventListener('click', closeAddModal);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeAddModal);
+    document.getElementById('addStepRowBtn').addEventListener('click', () => {
+      buildStepRowElement(stepInputsContainer, { target: 33 });
+    });
+
+    document.getElementById('addRoutineForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('routineTitleInput').value.trim();
+      if (!title) return;
+      const steps = collectStepsFromContainer(stepInputsContainer);
+      if (steps.length === 0) return;
+
+      const newId = `routine_${Date.now()}`;
+      state.routines.push({
+        id: newId,
+        title,
+        steps,
+        logs: {},
+      });
+      state.activeRoutineId = newId;
+      state.activeStepIndex = 0;
+      saveState();
+      closeAddModal();
+      renderUI();
+    });
+
+    const editModal = document.getElementById('editModal');
+    const editStepInputsContainer = document.getElementById('editStepInputsContainer');
+
+    function openEditModal() {
+      const routine = getActiveRoutine();
+      document.getElementById('editRoutineTitleInput').value = routine.title;
+      editStepInputsContainer.innerHTML = '';
+      routine.steps.forEach((step) => {
+        buildStepRowElement(editStepInputsContainer, step);
+      });
+      editModal.classList.remove('hidden');
+      editModal.classList.add('flex');
+    }
+
+    function closeEditModal() {
+      editModal.classList.add('hidden');
+      editModal.classList.remove('flex');
+    }
+
+    document.getElementById('openEditModalBtn').addEventListener('click', openEditModal);
+    document.getElementById('closeEditModalBtn').addEventListener('click', closeEditModal);
+    document.getElementById('cancelEditModalBtn').addEventListener('click', closeEditModal);
+    document.getElementById('addEditStepRowBtn').addEventListener('click', () => {
+      buildStepRowElement(editStepInputsContainer, { target: 33 });
+    });
+
+    document.getElementById('editRoutineForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('editRoutineTitleInput').value.trim();
+      if (!title) return;
+      const steps = collectStepsFromContainer(editStepInputsContainer);
+      if (steps.length === 0) return;
+
+      const routine = getActiveRoutine();
+      routine.title = title;
+      routine.steps = steps;
+
+      Object.keys(routine.logs || {}).forEach((dateKey) => {
+        const arr = routine.logs[dateKey];
+        if (!Array.isArray(arr)) {
+          routine.logs[dateKey] = steps.map(() => 0);
+        } else if (arr.length > steps.length) {
+          routine.logs[dateKey] = arr.slice(0, steps.length);
+        } else {
+          while (routine.logs[dateKey].length < steps.length) {
+            routine.logs[dateKey].push(0);
+          }
+        }
+      });
+
+      if (state.activeStepIndex >= steps.length) {
+        state.activeStepIndex = 0;
+      }
+
+      saveState();
+      closeEditModal();
+      renderUI();
+    });
+
+    document.getElementById('deleteRoutineBtn').addEventListener('click', () => {
+      if (state.routines.length <= 1) {
+        alert('অন্তত একটি তাসবিহ থাকতে হবে। এটি মুছতে চাইলে আগে নতুন একটি তাসবিহ যোগ করুন।');
+        return;
+      }
+      const routine = getActiveRoutine();
+      if (!confirm(`"${routine.title}" কি স্থায়ীভাবে মুছে ফেলতে চান?`)) return;
+
+      state.routines = state.routines.filter((r) => r.id !== routine.id);
+      state.activeRoutineId = state.routines[0].id;
+      state.activeStepIndex = 0;
+      saveState();
+      closeEditModal();
+      renderUI();
+    });
+
     const historyModal = document.getElementById('historyModal');
     const historyDatePicker = document.getElementById('historyDatePicker');
 
@@ -880,111 +1177,6 @@
       renderHistoryForDate(getTodayKey());
     });
 
-    const addModal = document.getElementById('addModal');
-    const stepInputsContainer = document.getElementById('stepInputsContainer');
-
-    function createStepInputRow(defaultArabic = '', defaultBangla = '', defaultMeaning = '', defaultTarget = 33) {
-      const row = document.createElement('div');
-      row.className = 'bg-emeraldDark/90 border border-emerald-500/25 rounded-xl p-2.5 space-y-2 relative';
-      row.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <input
-            type="text"
-            class="step-arabic arabic-text flex-1 bg-emeraldCard border border-emerald-500/25 rounded-lg px-2.5 py-1.5 text-base text-goldAccent focus:outline-none focus:border-goldAccent"
-            placeholder="১. আরবি লিখুন (ঐচ্ছিক)"
-            value="${defaultArabic}"
-          />
-          <button type="button" class="remove-row-btn text-rose-300 hover:text-rose-200 text-xs px-1.5 py-1" title="মুছুন">✕</button>
-        </div>
-        <div class="flex items-center gap-2">
-          <input
-            type="text"
-            required
-            class="step-bangla flex-1 bg-emeraldCard border border-emerald-500/25 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-goldAccent"
-            placeholder="২. বাংলা উচ্চারণ *"
-            value="${defaultBangla}"
-          />
-          <input
-            type="number"
-            min="1"
-            max="100000"
-            required
-            class="step-target w-24 bg-emeraldCard border border-emerald-500/25 rounded-lg px-2 py-1.5 text-xs text-goldAccent font-bold text-center focus:outline-none focus:border-goldAccent"
-            title="কতবার পড়বেন"
-            placeholder="কতবার"
-            value="${defaultTarget}"
-          />
-        </div>
-        <div>
-          <input
-            type="text"
-            class="step-meaning w-full bg-emeraldCard border border-emerald-500/25 rounded-lg px-2.5 py-1.5 text-xs text-emerald-100 focus:outline-none focus:border-goldAccent"
-            placeholder="৩. বাংলা অর্থ (ঐচ্ছিক)"
-            value="${defaultMeaning}"
-          />
-        </div>
-      `;
-      row.querySelector('.remove-row-btn').addEventListener('click', () => {
-        if (stepInputsContainer.children.length > 1) {
-          row.remove();
-        }
-      });
-      stepInputsContainer.appendChild(row);
-    }
-
-    function openAddModal() {
-      document.getElementById('routineTitleInput').value = '';
-      stepInputsContainer.innerHTML = '';
-      createStepInputRow('سُبْحَانَ اللَّهِ', 'সুবহানাল্লাহ', 'আল্লাহ অতি পবিত্র ও মহান', 33);
-      addModal.classList.remove('hidden');
-      addModal.classList.add('flex');
-    }
-
-    function closeAddModal() {
-      addModal.classList.add('hidden');
-      addModal.classList.remove('flex');
-    }
-
-    document.getElementById('openAddModalBtn').addEventListener('click', openAddModal);
-    document.getElementById('closeAddModalBtn').addEventListener('click', closeAddModal);
-    document.getElementById('cancelModalBtn').addEventListener('click', closeAddModal);
-    document.getElementById('addStepRowBtn').addEventListener('click', () => {
-      createStepInputRow('', '', '', 33);
-    });
-
-    document.getElementById('addRoutineForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const title = document.getElementById('routineTitleInput').value.trim();
-      if (!title) return;
-
-      const rows = Array.from(stepInputsContainer.children);
-      const steps = [];
-      rows.forEach((row) => {
-        const arabic = row.querySelector('.step-arabic').value.trim();
-        const bangla = row.querySelector('.step-bangla').value.trim();
-        const meaning = row.querySelector('.step-meaning').value.trim();
-        const target = Math.max(1, Number(row.querySelector('.step-target').value) || 33);
-        if (bangla) {
-          steps.push({ arabic, bangla, meaning, target });
-        }
-      });
-
-      if (steps.length === 0) return;
-
-      const newId = `routine_${Date.now()}`;
-      state.routines.push({
-        id: newId,
-        title,
-        steps,
-        logs: {},
-      });
-      state.activeRoutineId = newId;
-      state.activeStepIndex = 0;
-      saveState();
-      closeAddModal();
-      renderUI();
-    });
-
     let lastKnownDate = getTodayKey();
     setInterval(() => {
       const currentDate = getTodayKey();
@@ -999,4 +1191,4 @@
     renderUI();
   </script>
 </body>
-  </html>
+        </html>
